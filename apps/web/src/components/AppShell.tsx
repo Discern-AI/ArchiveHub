@@ -62,6 +62,9 @@ function AccountMenu() {
           {[
             ["/homepage", "Homepage"],
             ["/profile", "Profile"],
+            ["/directory", "Directory"],
+            ["/enquiries", "Enquiries"],
+            ["/credits", "Credits"],
             ["/settings", "Settings"],
           ].map(([to, label]) => (
             <button

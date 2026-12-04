@@ -139,6 +139,24 @@ def find_listings(
     return out
 
 
+def locate(place: str) -> tuple[str, tuple[float, float]] | None:
+    """A place name we can put on the map: our places, then c.1900 map names."""
+    from connectors.live import _place_near
+
+    place = place.strip()
+    if not place:
+        return None
+    return _place_near([place] + [w.strip() for w in place.split(",") if w.strip()])
+
+
+@router.get("/locate-place")
+def locate_place(request: HttpRequest, q: str) -> dict[str, Any]:
+    found = locate(q)
+    if not found:
+        raise HttpError(404, f"Couldn't find “{q.strip()}” on the map. Try a nearby town.")
+    return {"name": found[0], "latitude": found[1][0], "longitude": found[1][1]}
+
+
 @router.get("/directory")
 def directory(
     request: HttpRequest,
@@ -147,11 +165,22 @@ def directory(
     offer: str = "",
     lat: float | None = None,
     lon: float | None = None,
+    place: str = "",
 ) -> dict[str, Any]:
     near = (lat, lon) if lat is not None and lon is not None else None
+    place_note = None
+    if near is None and place.strip():
+        found = locate(place)
+        if found:
+            near = found[1]
+        else:
+            place_note = (
+                f"Couldn't find “{place.strip()}” on the map, so these aren't sorted by distance."
+            )
     out = find_listings(request.user, q, kind, offer, near)
     return {
         "listings": out[:100],
+        "place_note": place_note,
         "kinds": [{"key": k, "label": label} for k, label in ListingKind.choices],
         "offers": [{"key": k, "label": label} for k, label in OFFERS.items()],
         "searched": "Listings people have published in the ArchiveHub directory. It isn't "

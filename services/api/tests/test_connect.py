@@ -405,3 +405,19 @@ def test_assistant_finds_providers_near_a_place(alice_client, bob, carol_client)
     assert cite["url"] == f"/directory/{a['id']}"
     out, _ = kit.run("find_service_provider", {"place": "Atlantis"})
     assert "Couldn't locate" in json.loads(out)["place_note"]
+
+
+def test_locating_a_place_for_listings_and_search(alice_client, bob_client):
+    from history.models import Place
+
+    Place.objects.create(key="thatcham-loc", name="Thatcham", latitude=51.405, longitude=-1.264)
+    r = alice_client.get("/api/v1/locate-place?q=Thatcham, Berkshire").json()
+    assert r["latitude"] == 51.405
+    assert alice_client.get("/api/v1/locate-place?q=Atlantis").status_code == 404
+    x = make_listing(alice_client)
+    post(alice_client, f"/api/v1/me/listings/{x['id']}/publish")
+    found = bob_client.get("/api/v1/directory?place=Thatcham").json()
+    assert found["listings"][0]["covers"] and found["place_note"] is None
+    assert (
+        "Couldn't find" in bob_client.get("/api/v1/directory?place=Atlantis").json()["place_note"]
+    )

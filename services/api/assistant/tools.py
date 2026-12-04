@@ -818,12 +818,11 @@ def _search_archive(kit: ToolKit, args: SearchArchiveInput) -> dict[str, Any]:
 
 
 def _find_service_provider(kit: ToolKit, args: FindServiceProviderInput) -> dict[str, Any]:
-    from connectors.live import _place_near
-    from directory.api import find_listings
+    from directory.api import find_listings, locate
 
     near, place_note = None, None
     if args.place.strip():
-        found = _place_near([args.place.strip()] + [w.strip() for w in args.place.split(",")])
+        found = locate(args.place)
         if found:
             near = found[1]
         else:

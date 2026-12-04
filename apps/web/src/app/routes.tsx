@@ -18,6 +18,15 @@ import { LineagePage, LineagesPage } from "../features/lineages/LineagesPage";
 import { InterviewPage } from "../features/interview/InterviewPage";
 import { MapPage } from "../features/map/MapPage";
 import { SearchPage } from "../features/search/SearchPage";
+import { CategoryPage, ForumsPage, ThreadPage } from "../features/connect/Forums";
+import {
+  DirectoryPage,
+  EnquiriesPage,
+  EnquiryPage,
+  ListingPage,
+  MyListingsPage,
+} from "../features/connect/Directory";
+import { CreditsPage, ModerationPage, ProfilePage } from "../features/connect/Account";
 
 function RequireAuth() {
   const session = useSession();
@@ -47,7 +56,16 @@ export function AppRoutes() {
           <Route path="projects/:projectId" element={<ProjectPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="map" element={<MapPage />} />
-          <Route path="forums" element={<ComingSoon title="Forums" pkg="WP8" />} />
+          <Route path="forums" element={<ForumsPage />} />
+          <Route path="forums/threads/:threadId" element={<ThreadPage />} />
+          <Route path="forums/:slug" element={<CategoryPage />} />
+          <Route path="directory" element={<DirectoryPage />} />
+          <Route path="directory/mine" element={<MyListingsPage />} />
+          <Route path="directory/:listingId" element={<ListingPage />} />
+          <Route path="enquiries" element={<EnquiriesPage />} />
+          <Route path="enquiries/:enquiryId" element={<EnquiryPage />} />
+          <Route path="credits" element={<CreditsPage />} />
+          <Route path="moderation" element={<ModerationPage />} />
           <Route path="archive" element={<ArchivePage />} />
           <Route path="projects/:projectId/people" element={<FamilyPage />} />
           <Route path="projects/:projectId/lifeline" element={<LifelinePage />} />
@@ -60,7 +78,7 @@ export function AppRoutes() {
           <Route path="interviews/:interviewId" element={<InterviewPage />} />
           <Route path="homepage" element={<HomepagePage />} />
           <Route path="homepage/posts/:postId" element={<PostEditorPage />} />
-          <Route path="profile" element={<ComingSoon title="Profile" pkg="WP8" />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<ComingSoon title="Settings" pkg="a later package" />} />
           <Route path="*" element={<ComingSoon title="Page not found" />} />
         </Route>

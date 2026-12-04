@@ -291,3 +291,34 @@ The owner's two update documents ([updates/](updates/)) add to SPEC.md without r
 - **Pictures** are served only from the EXIF-stripped preview copy, only while attached to a published post on a live homepage. WordPress pictures aren't copied; they're linked until the writer uploads them and states their rights.
 - **Moving in and out.** WordPress imports keep the original address as canonical, the original date and redirects from old paths. A full export (Markdown, JSON details, original pictures, redirects) is always available.
 - **Addresses** follow the title until first published, then stay fixed.
+
+## ADR-051 — Forums: rules first, public names, reports and a moderation log
+
+**Status:** Accepted (2026-12-04)
+
+- **Rules before posting.** People read the forum rules and choose a public name before their first post; the date they accepted is stored. Email addresses are never shown anywhere in Connect, and a public name can't contain "@".
+- **Moderators** are staff or members of the `Moderators` group (setting `MODERATOR_GROUP`). Nobody is a moderator by default: the owner appoints them.
+- **Reports** can be made only on things the reporter can see (threads, posts, listings, enquiry messages they're part of). A repeat report of the same item by the same person isn't duplicated.
+- **Actions** are hide, restore, lock, unlock, dismiss and pause posting for 1–365 days. Each needs a reason, settles the item's open reports, and is written to an append-only `ModerationAction` log that can't be edited or deleted. Hidden posts keep their place with a note, so threads still make sense; moderators can still read them.
+- **Blocks** work both ways for contact: a blocked person's posts are collapsed and their threads and listings disappear for the blocker, and neither can send the other an enquiry.
+- **Limits:** forum posts per day (`FORUM_POSTS_PER_DAY`, 40) and new enquiries per day (`ENQUIRIES_PER_DAY`, 10), to slow spam.
+- Takedown and appeal policy, and who moderates, are owner decisions (SPEC §13).
+
+## ADR-052 — Directory and enquiries: self-published listings, private contact
+
+**Status:** Accepted (2026-12-04)
+
+- **Listings** (historian, genealogist, researcher, archivist, society, speaker, other service) say what they offer, fees, availability, and an area as a centre and a radius. Up to five per person. They start as drafts and are checked before listing (summary long enough, area placed, something offered, no email addresses). An edit that breaks the check takes a live listing back to a draft; a listing hidden by a moderator has to be edited before it can be listed again.
+- **ArchiveHub doesn't vet listings.** Every directory page, the map panel and the assistant say they're self-published and not checked or endorsed.
+- **Near a place:** listings whose area covers the place come first, then the nearest (great-circle distance; no PostGIS needed, per ADR-030). Places are located from our own places, then c.1900 map names.
+- **Enquiries** are private conversations inside ArchiveHub. Notice emails carry only a subject line and a link, never the message, and neither side sees the other's address. Either side can close a conversation or block the other. Deleting a listing deletes its enquiries.
+- **The assistant** can search the directory (`find_service_provider`) but can't contact anyone.
+
+## ADR-053 — Credits: an append-only ledger; charging and payments off until the owner decides
+
+**Status:** Accepted (2026-12-04)
+
+- **Ledger.** Credits are an append-only list of entries (grant, purchase, spend, refund, correction). A balance is the sum. Entries can't be edited or deleted; mistakes are corrected with a new entry. Every entry has a unique idempotency key, so a retry or double click can never charge or refund twice.
+- **Jobs.** When `CREDITS_CHARGING` is on, confirming a job's estimate takes the credits (refused with "needs X and you have Y; nothing was charged" if the balance is short), and a job that fails or is cancelled gets them back. When it's off (the default), jobs still show estimates and nothing is taken.
+- **No money moves yet.** `PAYMENTS_PROVIDER` is `none`: buying credits and tips (ADR-009 phase 1) reply that they aren't switched on, and the pages say so. Choosing a provider, prices, VAT and consumer-law terms, and the wording of tips versus donations, need the owner and legal advice before anything is built.
+- Credits can be granted by staff with `python manage.py grant_credits <email> <credits> "<reason>"` (pilot testers, corrections).

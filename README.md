@@ -2,7 +2,7 @@
 
 A chat-first platform where people preserve family and local history, research the past, publish their work and find the people who can help, wherever that history happened. The first hand-checked local records and partners are in Newbury and West Berkshire (ADR-043).
 
-**Status:** WP6 (Time map and Search). Open **Map** to move through Cheap Street by year, with public records and your private memories and photos kept visibly apart, and today's map alongside. **Search** looks across everything you're allowed to see and says what it searched. See [docs/WP6.md](docs/WP6.md), [WP5](docs/WP5.md), [WP4](docs/WP4.md), [WP3](docs/WP3.md) and [WP2](docs/WP2.md).
+**Status:** WP1–WP14 built, with WP8 (Connect) the latest: forums with moderation, a directory of local historians and services with private enquiries, and a credit ledger (charging and payments are off until the owner decides). See [docs/WP8.md](docs/WP8.md), and what's waiting on the owner in [docs/OWNER_ACTIONS.md](docs/OWNER_ACTIONS.md).
 
 For historic OS maps on the time map, set `MAPTILER_KEY` (see [docs/WP6.md](docs/WP6.md)). Without it, the map shows today with names from the c.1900 map.
 

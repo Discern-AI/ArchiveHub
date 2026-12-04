@@ -9,7 +9,7 @@ cd services/api
 python manage.py check_connectors        # one live search per source: works / not set up / failed
 ```
 
-Last updated: 7 Nov 2026.
+Last updated: 4 Dec 2026 (after WP7–WP14 and WP8).
 
 ---
 
@@ -93,6 +93,10 @@ Drafts for the first two are in OUTREACH.md §5–6. Full list: SOURCE_REGISTER.
 | Interviews (WP5) | **Five real interviews** with older relatives or volunteers, with consent | WP5 |
 | Speech spike | ~10 consented 2–5 minute recordings (half from speakers over 70, local accents) with careful transcripts, then `python manage.py speech_spike` | Confirms ADR-028 |
 | Interviews on phones | Try an interview on an iPhone (Safari) and an Android phone | — |
+| Trees and Lifeline (WP9–WP11) | Import your sister's exported Ancestry tree (with her consent): check the import report, then time the Lifeline with ~200 people on a mid-range laptop, and ask her whether the Life Story beats the Ancestry page | WP9, WP10, WP11 |
+| Homepages (WP7) | **Three historians** move or publish work on a homepage and try the export | WP7 |
+| Record ordering (WP13) | Order one test certificate through the GRO referral | WP13 |
+| Connect (WP8) | Appoint at least one moderator; set up email; post a few starter threads in each forum; invite 3–5 local historians or societies to make listings; send one test enquiry each way | WP8 |
 | Time map (WP6) | MapTiler key, then check the historic layers on screen; then 2–3 people (one older) explore Cheap Street and say whether public and private are clearly apart | WP6 |
 | Connectors | Run `check_connectors` after adding keys (Trove, DPLA, OS Names, GeoNames untested) | — |
 
@@ -106,7 +110,9 @@ Drafts for the first two are in OUTREACH.md §5–6. Full list: SOURCE_REGISTER.
 | Ask TNA whether assistant answers written from Discovery results may be kept in chat history | Their terms forbid storing API content | ADR-034 |
 | Privacy notice listing who receives data: Anthropic (chats, files sent to the assistant), the map tile services (IP addresses), outside sources (search words, only when the user ticks "outside sources") | Required, and fair | SPEC §11 |
 | Legal or specialist review of the rights checklist | SPEC says so | SPEC §11 |
-| Credits actually charged, with a ledger | Estimated and recorded only | ADR-027, WP8 |
+| Choose a payment provider (e.g. Stripe) and get legal advice on credits, tips, VAT, refunds and consumer-law terms; then set prices and turn on `CREDITS_CHARGING` | The ledger and charging are built but off; nothing can be bought | ADR-053, ADR-009 |
+| A real email service (`EMAIL_BACKEND`, `EMAIL_HOST`…, `DEFAULT_FROM_EMAIL`, `SITE_URL`) | Enquiry notices are only printed in the console now | ADR-052 |
+| Appoint moderators: add them to the **Moderators** group in `/admin` | Nobody can act on reports until you do | ADR-051 |
 | Production settings: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, allowed hosts, HTTPS, R2 storage, Sentry | Development defaults now | ADR-012 |
 | Hosting: Postgres 16 + PostGIS + pgvector, Valkey, a server for speech (GPU later) | Runs on a laptop now | ADR-004, ADR-028 |
 | Check the FFmpeg build bundled with PyAV (speech spike only) | LGPL obligations | DEPENDENCIES.md |
@@ -121,6 +127,12 @@ Drafts for the first two are in OUTREACH.md §5–6. Full list: SOURCE_REGISTER.
 - ESLint's development-only advisories (minimatch) wait for a typescript-eslint update.
 
 ## 8. Decisions waiting on you
+
+**Connect (WP8):**
+- Payment provider, credit prices and whether tips take a fee (ADR-053).
+- Forum takedown and appeal policy; how long reports and the moderation log are kept.
+- Whether listings from organisations get a "verified" badge, and how they'd be checked.
+- Whether ordering records on someone's behalf (WP13) is worth the seller obligations.
 
 **Product (raised in this phase):**
 - A "Context and connections" work package before WP7: explaining records (jobs, Poor Law, money), "What was here in 1905?", research trails including the wider family search, and person matching that a person always decides.

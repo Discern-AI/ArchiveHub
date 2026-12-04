@@ -441,4 +441,40 @@ describe("groupPins", () => {
     const groups = groupPins([p, a, b, c]);
     expect(groups.map((g) => g.map((f) => f.id))).toEqual([["a", "b"], ["c"], ["p"]]);
   });
+
+  it("shows directory listings covering the middle of the map when asked", async () => {
+    const calls = installFetch(
+      routes({
+        "GET /api/v1/directory": () =>
+          json({
+            listings: [
+              {
+                id: "l1",
+                name: "Newbury pub histories",
+                kind_label: "Local historian",
+                covers: true,
+              },
+              {
+                id: "l2",
+                name: "Reading archive help",
+                kind_label: "Record researcher",
+                covers: false,
+              },
+            ],
+            kinds: [],
+            offers: [],
+            searched: "",
+            place_note: null,
+          }),
+      }),
+    );
+    renderAt("/map");
+    await userEvent.click(await screen.findByLabelText("Local historians and services"));
+    const panel = await screen.findByRole("region", { name: "Local historians and services" });
+    expect(
+      await within(panel).findByRole("link", { name: "Newbury pub histories" }),
+    ).toHaveAttribute("href", "/directory/l1");
+    expect(within(panel).queryByText("Reading archive help")).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path.startsWith("/api/v1/directory?lat="))).toBe(true);
+  });
 });

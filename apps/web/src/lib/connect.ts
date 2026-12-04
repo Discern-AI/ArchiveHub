@@ -240,7 +240,14 @@ export const connectApi = {
     request<unknown>("POST", `/api/v1/moderation/users/${userId}/suspend`, { days, reason }),
   log: () => request<LogEntry[]>("GET", "/api/v1/moderation/log"),
 
-  directory: (p: { q?: string; kind?: string; offer?: string; place?: string }) => {
+  directory: (p: {
+    q?: string;
+    kind?: string;
+    offer?: string;
+    place?: string;
+    lat?: string;
+    lon?: string;
+  }) => {
     const qs = new URLSearchParams(
       Object.entries(p).filter(([, v]) => v) as [string, string][],
     ).toString();

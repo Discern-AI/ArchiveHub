@@ -13,6 +13,7 @@ import {
   type MapFeature,
 } from "../../lib/map";
 import { SaveToProject } from "../../components/SaveToProject";
+import { connectApi } from "../../lib/connect";
 import { AddItemForm } from "./AddItemForm";
 import { NearbyPanel } from "./NearbyPanel";
 import type { View } from "./MapView";
@@ -276,6 +277,7 @@ export function MapPage() {
   const [undated, setUndated] = useState(false);
   const [listed, setListed] = useState(true);
   const [showAreas, setShowAreas] = useState(true);
+  const [helpers, setHelpers] = useState(false);
   const [layerChoice, setLayerChoice] = useState<string>("auto");
   const [opacity, setOpacity] = useState(0.85);
   const [alongside, setAlongside] = useState(false);
@@ -330,6 +332,15 @@ export function MapPage() {
     Math.ceil(bbox[2] * 100) / 100,
     Math.ceil(bbox[3] * 100) / 100,
   ] as BBox;
+  // Directory listings whose area covers the middle of the map.
+  const centre = { lat: view.lat.toFixed(3), lon: view.lng.toFixed(3) };
+  const nearby = useQuery({
+    queryKey: ["map-helpers", centre],
+    queryFn: () => connectApi.directory(centre),
+    enabled: helpers,
+    placeholderData: keepPreviousData,
+  });
+  const covering = (nearby.data?.listings ?? []).filter((x) => x.covers).slice(0, 8);
   const areas = useQuery({
     queryKey: ["map-areas", areaBox],
     queryFn: () => mapApi.areas(areaBox),
@@ -559,6 +570,15 @@ export function MapPage() {
           />
           Protected areas
         </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={helpers}
+            onChange={(e) => setHelpers(e.target.checked)}
+            className="size-5"
+          />
+          Local historians and services
+        </label>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
@@ -717,6 +737,34 @@ export function MapPage() {
                 layer="private"
                 onSelect={setSelectedId}
               />
+              {helpers && (
+                <section
+                  aria-label="Local historians and services"
+                  className="rounded-lg border border-line bg-surface p-3"
+                >
+                  <h3 className="m-0 text-base font-semibold">
+                    Local historians and services ({covering.length})
+                  </h3>
+                  {covering.length === 0 ? (
+                    <p className="m-0 text-sm text-muted">
+                      Nobody in the directory covers the middle of the map yet.
+                    </p>
+                  ) : (
+                    <ul className="m-0 flex flex-col gap-1 pl-5 text-sm">
+                      {covering.map((x) => (
+                        <li key={x.id}>
+                          <Link to={`/directory/${x.id}`}>{x.name}</Link>
+                          <span className="text-muted"> · {x.kind_label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="m-0 mt-1 text-sm text-muted">
+                    Self-published listings, not checked or endorsed by ArchiveHub.{" "}
+                    <Link to="/directory">Search the directory</Link>
+                  </p>
+                </section>
+              )}
               {showAreas && (areas.data?.features.length ?? 0) > 0 && (
                 <details className="rounded-lg border border-line bg-surface p-3">
                   <summary className="cursor-pointer font-semibold">

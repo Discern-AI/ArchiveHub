@@ -115,17 +115,13 @@ def check_listing(x: Listing) -> list[str]:
 # --- Browsing --------------------------------------------------------------------------
 
 
-@router.get("/directory")
-def directory(
-    request: HttpRequest,
-    q: str = "",
-    kind: str = "",
-    offer: str = "",
-    lat: float | None = None,
-    lon: float | None = None,
-) -> dict[str, Any]:
+def find_listings(
+    user, q: str = "", kind: str = "", offer: str = "",
+    near: tuple[float, float] | None = None,
+) -> list[dict[str, Any]]:  # fmt: skip
+    """Live listings this person may see; covering a place first, then the nearest."""
     qs = Listing.objects.filter(status=ListingStatus.LIVE).select_related("owner__homepage")
-    blocked = Block.objects.filter(Q(blocker=request.user) | Q(blocked=request.user))
+    blocked = Block.objects.filter(Q(blocker=user) | Q(blocked=user))
     qs = qs.exclude(owner__in=blocked.values("blocked")).exclude(
         owner__in=blocked.values("blocker")
     )
@@ -137,11 +133,23 @@ def directory(
             | Q(topics__icontains=word) | Q(period__icontains=word)
         )  # fmt: skip
     rows = [x for x in qs[:500] if not offer or offer in x.offers]
-    near = (lat, lon) if lat is not None and lon is not None else None
-    out = [listing_json(x, request.user, near) for x in rows]
+    out = [listing_json(x, user, near) for x in rows]
     if near:
-        # Listings covering the place first, then the nearest.
         out.sort(key=lambda d: (not d["covers"], d["distance_km"]))
+    return out
+
+
+@router.get("/directory")
+def directory(
+    request: HttpRequest,
+    q: str = "",
+    kind: str = "",
+    offer: str = "",
+    lat: float | None = None,
+    lon: float | None = None,
+) -> dict[str, Any]:
+    near = (lat, lon) if lat is not None and lon is not None else None
+    out = find_listings(request.user, q, kind, offer, near)
     return {
         "listings": out[:100],
         "kinds": [{"key": k, "label": label} for k, label in ListingKind.choices],

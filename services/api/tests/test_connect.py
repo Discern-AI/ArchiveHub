@@ -381,3 +381,27 @@ def test_search_finds_forum_threads_and_services(alice_client, bob_client):
     assert groups["forums"]["results"][0]["title"] == "Licensees of the Pigeons"
     groups = {g["key"]: g for g in bob_client.get("/api/v1/search?q=breweries").json()["groups"]}
     assert groups["services"]["results"][0]["link"] == f"/directory/{x['id']}"
+
+
+# --- Assistant -------------------------------------------------------------------------
+
+
+def test_assistant_finds_providers_near_a_place(alice_client, bob, carol_client):
+    from assistant.tools import ToolKit
+    from history.models import Place
+
+    Place.objects.create(key="thatcham-test", name="Thatcham", latitude=51.405, longitude=-1.264)
+    a = make_listing(alice_client)
+    post(alice_client, f"/api/v1/me/listings/{a['id']}/publish")
+    far = make_listing(carol_client, name="Reading archive help", area_name="Reading",
+                       latitude=51.4543, longitude=-0.9781, radius_km=5)  # fmt: skip
+    post(carol_client, f"/api/v1/me/listings/{far['id']}/publish")
+    kit = ToolKit(user=bob)
+    out, error = kit.run("find_service_provider", {"topic": "pubs", "place": "Thatcham"})
+    data = json.loads(out)
+    assert not error and [r["name"] for r in data["results"]][0] == "Newbury pub histories"
+    assert data["results"][0]["covers_the_place"] and "not checked" in data["note"]
+    cite = kit.cited_in(f"[{data['results'][0]['cite']}]")[0]
+    assert cite["url"] == f"/directory/{a['id']}"
+    out, _ = kit.run("find_service_provider", {"place": "Atlantis"})
+    assert "Couldn't locate" in json.loads(out)["place_note"]

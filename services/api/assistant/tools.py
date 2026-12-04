@@ -82,6 +82,15 @@ class DraftPostInput(_Input):
     summary: str = Field(default="", max_length=500)
 
 
+class FindServiceProviderInput(_Input):
+    topic: str = Field(default="", max_length=200)
+    place: str = Field(default="", max_length=200)
+    kind: Literal[
+        "", "historian", "genealogist", "researcher", "archivist", "society", "speaker",
+        "service",
+    ] = ""  # fmt: skip
+
+
 class SearchArchiveInput(_Input):
     query: str = Field(min_length=1, max_length=200)
 
@@ -261,6 +270,19 @@ TOOL_SPECS.append(
     )
 )
 
+TOOL_SPECS.append(
+    (
+        "find_service_provider",
+        "Find people and groups in the ArchiveHub directory: local historians, "
+        "genealogists, researchers, societies, speakers and services, optionally about a "
+        "topic and near a place. Use it when the user asks who could help or wants a talk, "
+        "a walk or paid research. Listings are written by the people themselves and aren't "
+        "checked or endorsed by ArchiveHub: say so. Give each listing's link; the user "
+        "contacts them through ArchiveHub. You can't send enquiries.",
+        FindServiceProviderInput,
+    )
+)
+
 TOOL_LABELS = {
     "search_source_directory": "Searching the source directory",
     "search_records": "Searching records",
@@ -274,6 +296,7 @@ TOOL_LABELS = {
     "explain_record": "Explaining the record",
     "life_and_times": "Looking up life and times",
     "draft_post": "Saving a draft post",
+    "find_service_provider": "Looking in the directory",
 }
 
 
@@ -586,7 +609,7 @@ class ToolKit:
 
     def label(self, name: str, tool_input: dict[str, Any]) -> str:
         base = TOOL_LABELS.get(name, "Working")
-        q = tool_input.get("query") or tool_input.get("subject")
+        q = tool_input.get("query") or tool_input.get("subject") or tool_input.get("topic")
         return f"{base}: “{q}”" if q else base
 
     async def arun(self, name: str, tool_input: Any) -> tuple[str, bool]:
@@ -606,6 +629,8 @@ class ToolKit:
             result = _search_connector(self, args)
         elif name == "search_archive":
             result = _search_archive(self, args)
+        elif name == "find_service_provider":
+            result = _find_service_provider(self, args)
         else:
             result = getattr(self, f"_{name}")(args)
         return json.dumps(result, ensure_ascii=False, default=str), False
@@ -789,6 +814,51 @@ def _search_archive(kit: ToolKit, args: SearchArchiveInput) -> dict[str, Any]:
         "results": results,
         "note": "Text read from the user's files. AI or OCR transcriptions may contain "
         "mistakes; the original file is the evidence.",
+    }
+
+
+def _find_service_provider(kit: ToolKit, args: FindServiceProviderInput) -> dict[str, Any]:
+    from connectors.live import _place_near
+    from directory.api import find_listings
+
+    near, place_note = None, None
+    if args.place.strip():
+        found = _place_near([args.place.strip()] + [w.strip() for w in args.place.split(",")])
+        if found:
+            near = found[1]
+        else:
+            place_note = f"Couldn't locate “{args.place}”, so results aren't sorted by distance."
+    listings = find_listings(kit.user, args.topic, args.kind, "", near)[:8]
+    if not listings and args.topic and near:
+        # Nobody lists the topic there: show who covers the place instead.
+        listings = find_listings(kit.user, "", args.kind, "", near)[:8]
+    where = f" near {args.place}" if near else ""
+    what = f"“{args.topic}”" if args.topic else "anyone"
+    kit.log("Searched", f"The ArchiveHub directory for {what}{where} ({len(listings)} found)")
+    results = []
+    for x in listings:
+        link = f"/directory/{x['id']}"
+        n = kit.cite("listing", x["id"], x["name"], link, "ArchiveHub directory")
+        results.append(
+            {
+                "cite": n,
+                "name": x["name"],
+                "kind": x["kind_label"],
+                "summary": x["summary"][:400],
+                "topics": x["topics"],
+                "area": x["area_name"],
+                "offers": x["offers"],
+                "fees": x["fees"] or None,
+                "covers_the_place": x.get("covers"),
+                "distance_km": x.get("distance_km"),
+                "link": link,
+            }
+        )
+    return {
+        "results": results,
+        "place_note": place_note,
+        "note": "Self-published listings, not checked or endorsed by ArchiveHub. Local "
+        "societies and the county record office can also suggest people.",
     }
 
 

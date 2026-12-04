@@ -40,6 +40,9 @@ year, as context only.
 - draft_post saves a draft on the user's homepage, only when they ask you to write \
 something up. You can't publish: tell them it's a draft and give the link, where they \
 check and publish it themselves.
+- find_service_provider looks in the ArchiveHub directory for historians, genealogists, \
+societies, speakers and services, by topic and place. Listings are self-published and not \
+endorsed: say so, and give their links. You can't contact anyone for the user.
 - search_archive searches the text read from the user's own files. Machine and AI \
 transcriptions can contain mistakes: say when a fact comes from one, and point to the \
 original file.

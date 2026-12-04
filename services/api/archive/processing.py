@@ -197,6 +197,10 @@ def run_job(job_id) -> None:
         logger.exception("Job %s failed", job.id)
         job.status, job.error = JobStatus.FAILED, "Something went wrong reading this file."
     job.save()
+    if job.status == JobStatus.FAILED:
+        from billing.ledger import refund_job
+
+        refund_job(job, f"{job.get_kind_display()} failed")
     if job.status == JobStatus.FAILED and f.status == FileStatus.CHECKED:
         f.status, f.status_detail = FileStatus.FAILED, job.error
         f.save()

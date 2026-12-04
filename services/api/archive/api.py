@@ -263,6 +263,16 @@ def confirm_job(request: HttpRequest, job_id: UUID):
     job = get_object_or_404(_jobs_for(request.user), pk=job_id)
     if job.status != JobStatus.AWAITING_CONFIRMATION:
         raise HttpError(409, "This job isn't waiting for confirmation.")
+    from billing.ledger import NotEnoughCredits, charge_job
+
+    job.confirmed_by = request.user
+    try:
+        charge_job(job)  # only when credits are being charged (ADR-053)
+    except NotEnoughCredits as exc:
+        raise HttpError(
+            402,
+            f"This needs {exc.needed} credits and you have {exc.available}. Nothing was charged.",
+        ) from exc
     audit(request.user, "job.confirm", job, kind=job.kind, credits=job.estimate_credits)
     confirm(job, request.user)
     job.refresh_from_db()
@@ -276,4 +286,7 @@ def cancel_job(request: HttpRequest, job_id: UUID):
         raise HttpError(409, "This job can't be cancelled now.")
     job.status = JobStatus.CANCELLED
     job.save()
+    from billing.ledger import refund_job
+
+    refund_job(job, f"{job.get_kind_display()} cancelled")
     return job

@@ -93,7 +93,9 @@ def test_public_results_and_what_was_searched(ref, alice_client):
     for g in data["groups"]:
         assert g["searched"] and g["layer"] in ("public", "private")
     not_searched = {n["label"] for n in data["not_searched"]}
-    assert {"Forum threads", "People and services"} <= not_searched
+    # Forums and the directory are searched now (WP8); outside sources only on request.
+    assert not {"Forum threads", "People and services"} & not_searched
+    assert {"forums", "services"} <= set(groups)
 
 
 def test_every_word_must_match(ref, alice_client):

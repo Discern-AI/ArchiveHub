@@ -51,6 +51,9 @@ INSTALLED_APPS = [
     "culture",
     "publishing",
     "search",
+    "community",
+    "directory",
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -175,6 +178,18 @@ GEONAMES_USERNAME = env("GEONAMES_USERNAME", default="")
 OPENALEX_API_KEY = env("OPENALEX_API_KEY", default="")
 # The National Archives registers access by the server's IP address, not by key.
 TNA_DISCOVERY_ENABLED = env.bool("TNA_DISCOVERY_ENABLED", default=False)
+
+# Connect (WP8). Moderators are staff or members of this group.
+MODERATOR_GROUP = env("MODERATOR_GROUP", default="Moderators")
+ENQUIRIES_PER_DAY = env.int("ENQUIRIES_PER_DAY", default=10)
+FORUM_POSTS_PER_DAY = env.int("FORUM_POSTS_PER_DAY", default=40)
+# The address used in emails, e.g. https://archivehub.example
+SITE_URL = env("SITE_URL", default="http://localhost:5173")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ArchiveHub <no-reply@archivehub.invalid>")
+# Credits (ADR-027, ADR-053). Off until the owner sets prices: jobs record estimates only.
+CREDITS_CHARGING = env.bool("CREDITS_CHARGING", default=False)
+# "none" until a payment provider is chosen and set up; buying credits and tips say so.
+PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER", default="none")
 
 SENTRY_DSN = env("SENTRY_DSN", default="")
 if SENTRY_DSN:

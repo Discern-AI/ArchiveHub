@@ -70,14 +70,6 @@ class Group:
 # Things people can search for that aren't here yet, said plainly.
 NOT_SEARCHED = [
     {
-        "label": "Forum threads",
-        "reason": "Forums haven't opened yet. They arrive with moderation tools.",
-    },
-    {
-        "label": "People and services",
-        "reason": "The directory of historians, researchers and services isn't open yet.",
-    },
-    {
         "label": "Museum collections (the Met, Art Institute of Chicago)",
         "reason": "Each result needs its own request, so they're searched in the Archive "
         "Explorer or by the assistant.",
@@ -405,7 +397,57 @@ def _explanations(words) -> Group:
 
 
 PUBLIC_GROUPS = [_places, _organisations, _records, _map_names, _directory, _explanations]
-PRIVATE_GROUPS = [_map_items, _files, _transcripts, _people]
+
+
+def _forums(user, words) -> Group:
+    from community.api import _visible_threads, public_name
+
+    threads = _visible_threads(user).filter(every_word(words, ["title", "posts__body"])).distinct()
+    return _group(
+        "forums",
+        "Forum threads",
+        "public",
+        "Titles and posts in the forums (hidden posts and people you've blocked left out)",
+        threads,
+        lambda t: Result(
+            id=f"thread:{t.id}",
+            title=t.title,
+            snippet=t.category.name,
+            source=f"Started by {public_name(t.author)}",
+            link=f"/forums/threads/{t.id}",
+        ),
+    )
+
+
+def _services(user, words) -> Group:
+    from community.models import Block
+    from directory.models import Listing, ListingStatus
+
+    blocked = Block.objects.filter(Q(blocker=user) | Q(blocked=user))
+    qs = (
+        Listing.objects.filter(status=ListingStatus.LIVE)
+        .exclude(owner__in=blocked.values("blocked"))
+        .exclude(owner__in=blocked.values("blocker"))
+        .filter(every_word(words, ["name", "summary", "area_name", "topics", "period"]))
+    )
+    return _group(
+        "services",
+        "People and services",
+        "public",
+        "Listings in the ArchiveHub directory: names, summaries, areas, topics and periods",
+        qs,
+        lambda x: Result(
+            id=f"listing:{x.id}",
+            title=x.name,
+            snippet=snippet(x.summary, words),
+            place=x.area_name,
+            source=x.get_kind_display(),
+            link=f"/directory/{x.id}",
+        ),
+    )
+
+
+PRIVATE_GROUPS = [_map_items, _files, _transcripts, _people, _forums, _services]
 
 
 # Outside sources Search can ask at once, each with a single request (ADR-037).

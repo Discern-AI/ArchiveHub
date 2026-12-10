@@ -254,16 +254,7 @@ def test_wordpress_import_rejects_other_files(alice_client, home):
     assert r.status_code == 422
 
 
-# Social and export
-
-
-def test_social_posts_fit_and_need_publishing(alice_client, home):
-    p = new_post(alice_client, title="T" * 400, body="Words " * 200)
-    url = f"/api/v1/home/posts/{p['id']}/social"
-    assert alice_client.get(url).status_code == 409
-    alice_client.post(f"/api/v1/home/posts/{p['id']}/publish", {}, content_type="application/json")
-    out = alice_client.get(url).json()
-    assert len(out["posts"][0]["text"]) <= 280 and out["link"] in out["posts"][1]["text"]
+# Export (sharing elsewhere is tested in test_sharing.py)
 
 
 def test_export_has_everything(alice_client, home, project):

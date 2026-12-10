@@ -537,8 +537,14 @@ def _check_media(user, payload: NewPostIn) -> FileAsset | None:
 
 @router.post("/communities/{slug}/posts", response={201: dict})
 def new_post(request: HttpRequest, slug: str, payload: NewPostIn):
-    c = _community(request.user, slug)
-    _require_can_post_in(request.user, c)
+    return make_post(request.user, slug, payload)
+
+
+def make_post(user, slug: str, payload: NewPostIn, own_link: bool = False):
+    """Start a post. `own_link` is for links ArchiveHub made itself (a shared homepage post),
+    which skip the check for outside addresses; every community rule still applies."""
+    c = _community(user, slug)
+    _require_can_post_in(user, c)
     title = _clean(payload.title, 200, "title")
     body = (payload.body or "").strip()
     if len(body) > MAX_BODY:
@@ -546,22 +552,23 @@ def new_post(request: HttpRequest, slug: str, payload: NewPostIn):
     if payload.kind == "text" and not body:
         raise HttpError(422, "The post can't be empty.")
     link = payload.link_url.strip()
-    if payload.kind == "link" and not re.match(r"^https?://[^\s<>\"']+\.[^\s<>\"']+$", link):
+    outside = re.match(r"^https?://[^\s<>\"']+\.[^\s<>\"']+$", link)
+    if payload.kind == "link" and not own_link and not outside:
         raise HttpError(422, "Give the link's full address, starting https://")
-    media = _check_media(request.user, payload)
+    media = _check_media(user, payload)
     flair = None
     if payload.flair_id:
         flair = get_object_or_404(Flair, pk=payload.flair_id, community=c)
     with transaction.atomic():
         t = Thread.objects.create(
-            category=c, author=request.user, title=title, kind=payload.kind,
+            category=c, author=user, title=title, kind=payload.kind,
             link_url=link if payload.kind == "link" else "", media=media,
             media_rights=payload.media_rights if media else "",
             media_credit=payload.media_credit.strip()[:300] if media else "", flair=flair,
         )  # fmt: skip
-        opening = ForumPost.objects.create(thread=t, author=request.user, body=body)
-        CommunityMember.objects.get_or_create(community=c, user=request.user)
-    return Status(201, _post_json(t, request.user, opening=opening))
+        opening = ForumPost.objects.create(thread=t, author=user, body=body)
+        CommunityMember.objects.get_or_create(community=c, user=user)
+    return Status(201, _post_json(t, user, opening=opening))
 
 
 def _tree(user, t: Thread, sort: str, moderator: bool, opening_id) -> list[dict[str, Any]]:

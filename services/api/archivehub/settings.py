@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "publishing",
     "search",
     "community",
+    "sharing",
     "directory",
     "billing",
 ]
@@ -194,6 +195,12 @@ FORUM_POSTS_PER_DAY = env.int("FORUM_POSTS_PER_DAY", default=40)
 # The address used in emails, e.g. https://archivehub.example
 SITE_URL = env("SITE_URL", default="http://localhost:5173")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="ArchiveHub <no-reply@archivehub.invalid>")
+# Posting to other sites (WP15 stage 4, ADR-056). Connected accounts' tokens are encrypted
+# with this key (a Fernet key: python -c "from cryptography.fernet import Fernet;
+# print(Fernet.generate_key().decode())"). Without it, connecting accounts is switched off,
+# except in development and tests, where a key is derived from the secret key.
+SOCIAL_TOKEN_KEY = env("SOCIAL_TOKEN_KEY", default="")
+SOCIAL_TOKEN_KEY_FROM_SECRET = DEBUG or TESTING
 # Credits (ADR-027, ADR-053). Off until the owner sets prices: jobs record estimates only.
 CREDITS_CHARGING = env.bool("CREDITS_CHARGING", default=False)
 # "none" until a payment provider is chosen and set up; buying credits and tips say so.

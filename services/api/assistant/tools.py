@@ -90,6 +90,14 @@ class HomepageDesignInput(_Input):
     pass
 
 
+class PrepareShareInput(_Input):
+    post_id: str = Field(default="", max_length=64)
+    platforms: list[
+        Literal["bluesky", "mastodon", "x", "threads", "facebook", "linkedin", "instagram",
+                "youtube", "tiktok", "substack"]
+    ] = Field(default_factory=list, max_length=10)  # fmt: skip
+
+
 class ChangeHomepageInput(_Input):
     changes: list[dict[str, Any]] = Field(min_length=1, max_length=30)
 
@@ -314,6 +322,20 @@ TOOL_SPECS.append(
 
 TOOL_SPECS.append(
     (
+        "prepare_share",
+        "Write a published homepage post up for other sites: Bluesky, Mastodon, X, Threads, "
+        "Facebook, LinkedIn, Instagram (posts with pictures), YouTube and TikTok (videos) and "
+        "Substack (articles and wiki pages), each fitted to the site's length limit with a "
+        "link back. Give post_id (from homepage_design or draft_post), or leave it out for "
+        "the latest published post; optionally name the platforms. Only published posts "
+        "can be shared. You can't post anything: the user reviews, edits and posts each one "
+        "from the Share page linked in the result.",
+        PrepareShareInput,
+    )
+)
+
+TOOL_SPECS.append(
+    (
         "find_service_provider",
         "Find people and groups in the ArchiveHub directory: local historians, "
         "genealogists, researchers, societies, speakers and services, optionally about a "
@@ -340,6 +362,7 @@ TOOL_LABELS = {
     "draft_post": "Saving a draft post",
     "homepage_design": "Looking at your homepage design",
     "change_homepage": "Changing your homepage draft",
+    "prepare_share": "Writing it up for other sites",
     "find_service_provider": "Looking in the directory",
 }
 
@@ -677,6 +700,41 @@ class ToolKit:
                 "preview": f"/h/{h.slug}/?preview=draft", "designer": "/homepage/design",
                 "note": "These are in the draft. The user previews and publishes them in the "
                 "designer, where they can also undo them."}  # fmt: skip
+
+    def _prepare_share(self, args: PrepareShareInput) -> dict[str, Any]:
+        from django.conf import settings
+
+        from publishing.models import PageStatus
+        from sharing.api import source
+        from sharing.formats import compose_all
+
+        h = self._homepage()
+        if h is None:
+            return self.NO_HOMEPAGE
+        posts = h.posts.filter(status=PageStatus.PUBLISHED)
+        if args.post_id:
+            p = h.posts.filter(pk=args.post_id).first() if _is_uuid(args.post_id) else None
+            if p is None:
+                return {"ready": False, "note": "That post isn't on the user's homepage."}
+            if p.status != PageStatus.PUBLISHED:
+                return {"ready": False, "link": f"/homepage/posts/{p.id}",
+                        "note": "That post isn't published yet. The user checks and publishes "
+                        "it first; then it can be shared."}  # fmt: skip
+        else:
+            p = posts.order_by("-published_at").first()
+            if p is None:
+                return {"ready": False, "note": "There are no published posts to share yet."}
+        limits = {a.platform: a.limits for a in self.user.social_accounts.all()}
+        versions = compose_all(source(settings.SITE_URL.rstrip("/"), p), limits)
+        if args.platforms:
+            versions = [v for v in versions if v["platform"] in args.platforms]
+        self.log("Saved", f"Versions of “{p.title}” for other sites")
+        keep = ("name", "text", "count", "limit", "title", "note")
+        return {"ready": True, "post": p.title, "share_page": f"/homepage/posts/{p.id}/share",
+                "versions": [{k: v[k] for k in keep if k in v} for v in versions],
+                "note": "Nothing has been posted. The user can edit these and post them from "
+                "the Share page; Bluesky and Mastodon post directly once connected, the others "
+                "open the site with the words filled in or are copied."}  # fmt: skip
 
     def cite_connector(self, r: ConnectorRecord, source_name: str) -> int:
         connector = get_connector(r.connector)

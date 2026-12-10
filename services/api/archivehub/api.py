@@ -16,6 +16,7 @@ from lineages.api import router as lineages_router
 from projects.api import router as projects_router
 from publishing.api import router as publishing_router
 from search.api import router as search_router
+from sharing.api import router as sharing_router
 from timemap.api import router as timemap_router
 
 # django_auth is session-cookie auth; Ninja enforces CSRF on unsafe methods with it.
@@ -34,6 +35,7 @@ api.add_router("", community_router)
 api.add_router("", communities_router)
 api.add_router("", directory_router)
 api.add_router("", billing_router)
+api.add_router("", sharing_router)
 
 
 @api.get("/health", auth=None)

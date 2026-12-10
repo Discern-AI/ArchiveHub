@@ -1,5 +1,5 @@
 """Your homepage and posts: write, check, approve and publish; import from WordPress;
-prepare social posts; export everything."""
+export everything. Sharing elsewhere is in sharing/api.py."""
 
 from __future__ import annotations
 
@@ -407,31 +407,6 @@ def unpublish(request: HttpRequest, post_id: UUID) -> dict[str, Any]:
     p.save(update_fields=["status", "updated_at"])
     audit(request.user, "post.unpublish", p)
     return _post_json(p, full=True)
-
-
-@router.get("/home/posts/{post_id}/social")
-def social_posts(request: HttpRequest, post_id: UUID) -> dict[str, Any]:
-    """Ready-to-paste posts for other sites. ArchiveHub doesn't post them for you yet."""
-    p = _post(request, post_id)
-    if p.status != PageStatus.PUBLISHED:
-        raise HttpError(409, "Publish the post first, so the link works.")
-    link = request.build_absolute_uri(f"/h/{p.homepage.slug}/{p.slug}/")
-    words = p.summary or plain_text(p.body)
-    short_room = 280 - len(link) - 2
-    short = p.title if len(p.title) <= short_room else p.title[: short_room - 1] + "…"
-    teaser = words if len(words) <= 300 else words[:297].rsplit(" ", 1)[0] + "…"
-    return {
-        "link": link,
-        "posts": [
-            {"for": "Short posts (X, Bluesky, Threads)", "text": f"{short}\n{link}", "limit": 280},
-            {
-                "for": "Longer posts (Facebook, LinkedIn, groups)",
-                "text": f"{p.title}\n\n{teaser}\n\nRead more: {link}",
-                "limit": None,
-            },
-        ],  # fmt: skip
-        "note": "Copy and paste these yourself. Check pictures' rights before adding them there.",
-    }
 
 
 @router.post("/home/import/wordpress")

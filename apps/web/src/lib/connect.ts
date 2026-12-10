@@ -1,4 +1,4 @@
-/** Connect (WP8): forums, moderation, the directory, enquiries and credits.
+/** Connect (WP8): forum rules, blocks, reports, site moderation, the directory, enquiries and credits.
  * Mirrors services/api/community, directory and billing. */
 import { request } from "./api";
 
@@ -18,44 +18,6 @@ export interface ForumsHome {
   suspended_until: string | null;
   moderator: boolean;
   categories: Category[];
-}
-
-export interface ThreadSummary {
-  id: string;
-  title: string;
-  category: string;
-  category_name: string;
-  author: string;
-  author_id: string | null;
-  locked: boolean;
-  hidden: boolean;
-  last_post_at: string;
-  created_at: string;
-  posts?: number;
-}
-
-export interface ForumPost {
-  id: string;
-  author: string;
-  author_id: string | null;
-  mine: boolean;
-  body: string;
-  hidden: boolean;
-  hidden_note: string;
-  from_blocked: boolean;
-  edited: boolean;
-  created_at: string;
-}
-
-export interface ThreadDetail extends Omit<ThreadSummary, "posts"> {
-  posts: ForumPost[];
-  can_reply: boolean;
-}
-
-export interface CategoryPage {
-  category: { slug: string; name: string; description: string };
-  threads: ThreadSummary[];
-  next_page: number | null;
 }
 
 export type ReportKind = "thread" | "post" | "listing" | "message";
@@ -208,16 +170,6 @@ export const connectApi = {
       public_name,
       accept: true,
     }),
-  category: (slug: string, page = 1) =>
-    request<CategoryPage>("GET", `/api/v1/forums/${enc(slug)}?page=${page}`),
-  startThread: (slug: string, title: string, body: string) =>
-    request<ThreadSummary>("POST", `/api/v1/forums/${enc(slug)}/threads`, { title, body }),
-  thread: (id: string) => request<ThreadDetail>("GET", `/api/v1/threads/${id}`),
-  reply: (id: string, body: string) =>
-    request<ForumPost>("POST", `/api/v1/threads/${id}/posts`, { body }),
-  editPost: (id: string, body: string) =>
-    request<ForumPost>("PATCH", `/api/v1/forum-posts/${id}`, { body }),
-  withdrawPost: (id: string) => request<void>("DELETE", `/api/v1/forum-posts/${id}`),
 
   blocks: () => request<Blocked[]>("GET", "/api/v1/blocks"),
   block: (userId: string) => request<Blocked>("POST", `/api/v1/blocks/${userId}`),

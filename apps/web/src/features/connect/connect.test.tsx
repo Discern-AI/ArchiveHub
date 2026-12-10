@@ -46,36 +46,6 @@ function forums(over: object = {}) {
 
 const T = "2026-11-20T10:00:00+00:00";
 
-function post(over: object = {}) {
-  return {
-    id: "p1",
-    author: "Alice M",
-    author_id: "u1",
-    mine: true,
-    body: "Who ran the Pigeons in 1890?",
-    hidden: false,
-    hidden_note: "",
-    from_blocked: false,
-    edited: false,
-    created_at: T,
-    ...over,
-  };
-}
-
-const THREAD = {
-  id: "t1",
-  title: "The Pigeons, 1890",
-  category: "pubs-and-breweries",
-  category_name: "Pubs and breweries",
-  author: "Alice M",
-  author_id: "u1",
-  locked: false,
-  hidden: false,
-  last_post_at: T,
-  created_at: T,
-  can_reply: true,
-};
-
 const LISTING = {
   id: "l1",
   kind: "historian",
@@ -102,105 +72,6 @@ const LISTING = {
 };
 
 afterEach(() => vi.restoreAllMocks());
-
-describe("Forums", () => {
-  it("asks for the rules and a public name before posting", async () => {
-    let accepted = false;
-    const calls = installFetch({
-      ...base,
-      "GET /api/v1/forums": () => json(forums({ rules_accepted: accepted })),
-      "POST /api/v1/forums/rules": () => {
-        accepted = true;
-        return json({ rules_accepted: true, public_name: "Alice M" });
-      },
-    });
-    renderAt("/forums");
-    const rules = await screen.findByRole("region", { name: "Forum rules" });
-    expect(within(rules).getByText("Be kind and patient.")).toBeInTheDocument();
-    const accept = within(rules).getByRole("button", { name: "Accept and continue" });
-    expect(accept).toBeDisabled();
-    await userEvent.type(within(rules).getByLabelText(/Your public name/), "Alice M");
-    await userEvent.click(within(rules).getByRole("checkbox"));
-    await userEvent.click(accept);
-    expect(calls.find((c) => c.path === "/api/v1/forums/rules")?.body).toEqual({
-      public_name: "Alice M",
-      accept: true,
-    });
-    expect(await screen.findByRole("link", { name: "Pubs and breweries" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Forum rules" })).not.toBeInTheDocument();
-  });
-
-  it("shows a thread, hides posts from blocked people and sends replies", async () => {
-    const calls = installFetch({
-      ...base,
-      "GET /api/v1/forums": () => json(forums({ rules_accepted: true })),
-      "GET /api/v1/threads/t1": () =>
-        json({
-          ...THREAD,
-          posts: [
-            post(),
-            post({
-              id: "p2",
-              author: "Rude",
-              author_id: "u3",
-              mine: false,
-              body: "",
-              from_blocked: true,
-            }),
-            post({
-              id: "p3",
-              author: "Bob",
-              author_id: "u2",
-              mine: false,
-              body: "",
-              hidden: true,
-              hidden_note: "Hidden by a moderator: Rule 2",
-            }),
-          ],
-        }),
-      "POST /api/v1/threads/t1/posts": () => json(post({ id: "p4" }), 201),
-    });
-    renderAt("/forums/threads/t1");
-    expect(await screen.findByText("Who ran the Pigeons in 1890?")).toBeInTheDocument();
-    expect(screen.getByText("A post from someone you've blocked.")).toBeInTheDocument();
-    expect(screen.getByText("Hidden by a moderator: Rule 2")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "← Pubs and breweries" })).toHaveAttribute(
-      "href",
-      "/forums/pubs-and-breweries",
-    );
-    await userEvent.type(screen.getByLabelText("Your reply"), "Try the licensing registers.");
-    await userEvent.click(screen.getByRole("button", { name: "Post reply" }));
-    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
-      body: "Try the licensing registers.",
-    });
-  });
-
-  it("sends a report", async () => {
-    const calls = installFetch({
-      ...base,
-      "GET /api/v1/forums": () => json(forums({ rules_accepted: true })),
-      "GET /api/v1/threads/t1": () =>
-        json({ ...THREAD, posts: [post({ id: "p2", mine: false, author_id: "u2" })] }),
-      "POST /api/v1/reports": () =>
-        json({ id: "r1", status: "open", note: "Thanks. A moderator will look at it." }, 201),
-    });
-    renderAt("/forums/threads/t1");
-    const item = (await screen.findByText("Who ran the Pigeons in 1890?")).closest("li")!;
-    await userEvent.click(within(item).getByRole("button", { name: "Report" }));
-    await userEvent.selectOptions(
-      within(item).getByLabelText("What's wrong?"),
-      "Details of someone who may be living",
-    );
-    await userEvent.click(within(item).getByRole("button", { name: "Send report" }));
-    expect(await within(item).findByText(/A moderator will look at it/)).toBeInTheDocument();
-    expect(calls.find((c) => c.path === "/api/v1/reports")?.body).toEqual({
-      kind: "post",
-      object_id: "p2",
-      reason: "living_person",
-      detail: "",
-    });
-  });
-});
 
 describe("Directory", () => {
   it("searches near a place and says listings aren't endorsed", async () => {
@@ -275,7 +146,10 @@ describe("Directory", () => {
     await userEvent.type(screen.getByLabelText("Subject"), "The Pigeons");
     await userEvent.type(screen.getByLabelText("Message"), "Who held the licence?");
     await userEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
-    expect(await screen.findByText("Who held the licence?")).toBeInTheDocument();
+    // Not the textarea, which holds the same words until the page moves on.
+    expect(
+      await screen.findByText("Who held the licence?", { selector: "li *" }),
+    ).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({
       subject: "The Pigeons",
       body: "Who held the licence?",

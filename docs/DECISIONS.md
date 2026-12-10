@@ -333,3 +333,15 @@ The owner asked (10 Dec 2026) for homepages people can rearrange and add widgets
 - **Post kinds**: short post (no title, 1,000 characters at most), article (optionally only on the Blog page), pictures and art, video, and wiki page (topic, `[[links]]`, backlinks, earlier versions). They share one model and one pre-publish check.
 - **Media.** Pictures are still served only from the preview copy with camera data removed. Videos are served as uploaded, because removing their location data needs a video tool we don't have yet, so the check warns about it. Browser recordings (WebM) and MOV are accepted, each checked by its file signature. Uploads for the homepage go to a private "Homepage uploads" project.
 - **Drag and drop** uses dnd-kit (MIT), which works with a mouse, touch and the keyboard.
+
+## ADR-055 — Forums become communities, with votes and threaded comments, on WP8's safety tools
+
+**Status:** Accepted (2026-12-10)
+
+The owner asked (10 Dec 2026) for forums that work like Reddit's (WP15 stage 3). The mechanics follow Reddit; the names, look and code are ArchiveHub's own.
+- **Evolved in place, nothing lost.** A community is the WP8 `Category`; a post is a `Thread`, whose first `ForumPost` holds its words; the other posts are comments, threaded by `parent`. The existing categories carry over as communities "started by ArchiveHub", with their threads, reports and log. Old links (`/forums/threads/<id>`, `/forums/<slug>`) still work.
+- **Anyone can start a community** once they've accepted the forum rules (ADR-051), up to 3 a week. Its founder is its first moderator and can add others; a founder can't leave until someone else moderates. A community can be restricted so only its moderators start posts. Communities are about anything, anywhere (ADR-043).
+- **Community moderators** act only within their community: hide and restore, lock, pin (up to 3), dismiss reports, stop someone posting there for a time or until lifted, and set rules and flairs. Every action needs a reason and goes in the same append-only log (ADR-051), marked with the community. The site's moderators can still act everywhere, and ArchiveHub can hide a whole community.
+- **Votes**: one per person per post or comment, up or down, never on your own. Scores are stored on the item. A member's points are the sum of their scores. Sorting is hot (score and age, using the published formula), new, top (over a day to all time) and active; comments sort by best, top, newest or oldest.
+- **Posts** are text, a link (http or https only, opened with `nofollow ugc`), a picture or a video. Only the poster's own files can be used, with a statement of the right to share (theirs, permission, or out of copyright) and a credit unless it's theirs. Pictures are served from the preview copy with camera data removed; videos as uploaded, with a warning (ADR-054). Media is served only to people who can see the post.
+- **Unchanged from WP8:** the forums are for signed-in members, not the open web; only public names are shown; blocks hide a person's posts and comments; reports, limits and suspensions work as before.

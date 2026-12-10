@@ -19,7 +19,10 @@ import { LineagePage, LineagesPage } from "../features/lineages/LineagesPage";
 import { InterviewPage } from "../features/interview/InterviewPage";
 import { MapPage } from "../features/map/MapPage";
 import { SearchPage } from "../features/search/SearchPage";
-import { CategoryPage, ForumsPage, ThreadPage } from "../features/connect/Forums";
+import { CommunitiesPage, CommunityPage, FeedPage } from "../features/forums/Communities";
+import { PersonPage as ForumPersonPage, RepliesPage, SavedPage } from "../features/forums/Me";
+import { ModToolsPage } from "../features/forums/ModTools";
+import { PostPage } from "../features/forums/PostPage";
 import {
   DirectoryPage,
   EnquiriesPage,
@@ -57,9 +60,14 @@ export function AppRoutes() {
           <Route path="projects/:projectId" element={<ProjectPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="map" element={<MapPage />} />
-          <Route path="forums" element={<ForumsPage />} />
-          <Route path="forums/threads/:threadId" element={<ThreadPage />} />
-          <Route path="forums/:slug" element={<CategoryPage />} />
+          <Route path="forums" element={<FeedPage />} />
+          <Route path="forums/communities" element={<CommunitiesPage />} />
+          <Route path="forums/saved" element={<SavedPage />} />
+          <Route path="forums/replies" element={<RepliesPage />} />
+          <Route path="forums/u/:userId" element={<ForumPersonPage />} />
+          <Route path="forums/threads/:threadId" element={<PostPage />} />
+          <Route path="forums/:slug" element={<CommunityPage />} />
+          <Route path="forums/:slug/mod" element={<ModToolsPage />} />
           <Route path="directory" element={<DirectoryPage />} />
           <Route path="directory/mine" element={<MyListingsPage />} />
           <Route path="directory/:listingId" element={<ListingPage />} />

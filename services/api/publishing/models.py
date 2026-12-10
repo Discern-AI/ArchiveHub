@@ -22,6 +22,23 @@ class Homepage(BaseModel):
     tagline = models.CharField(max_length=300, blank=True)
     about = models.TextField(blank=True)
     live = models.BooleanField(default=False)
+    # The design (see layout.py): what everyone sees, and the draft being worked on.
+    layout = models.JSONField(default=dict, blank=True)
+    draft_layout = models.JSONField(default=dict, blank=True)
+    layout_published_at = models.DateTimeField(null=True, blank=True)
+
+
+class LayoutRevision(BaseModel):
+    """The draft before each change, and each published layout, for undo and history."""
+
+    homepage = models.ForeignKey(Homepage, on_delete=models.CASCADE, related_name="revisions")
+    layout = models.JSONField()
+    note = models.CharField(max_length=300)
+    published = models.BooleanField(default=False)
+    by_chat = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class Source(models.TextChoices):
@@ -30,8 +47,29 @@ class Source(models.TextChoices):
     WORDPRESS = "wordpress", "Imported from WordPress"
 
 
+class PostKind(models.TextChoices):
+    NOTE = "note", "Short post"
+    ARTICLE = "article", "Article"
+    PHOTO = "photo", "Pictures and art"
+    VIDEO = "video", "Video"
+    WIKI = "wiki", "Wiki page"
+
+
+class WikiTopic(models.TextChoices):
+    PERSON = "person", "A person"
+    FAMILY = "family", "A family"
+    PLACE = "place", "A place"
+    PERIOD = "period", "A period of history"
+    IDEA = "idea", "An idea or theme"
+    OTHER = "other", "Other"
+
+
 class Post(BaseModel):
     homepage = models.ForeignKey(Homepage, on_delete=models.CASCADE, related_name="posts")
+    kind = models.CharField(max_length=10, choices=PostKind.choices, default=PostKind.ARTICLE)
+    topic = models.CharField(max_length=10, choices=WikiTopic.choices, blank=True)
+    # False: an article only on the Blog page, not in the homepage's feed.
+    in_feed = models.BooleanField(default=True)
     title = models.CharField(max_length=300)
     slug = models.SlugField(max_length=120)
     summary = models.CharField(max_length=500, blank=True)
@@ -54,6 +92,20 @@ class Post(BaseModel):
         ]
 
 
+class PostRevision(BaseModel):
+    """Earlier wording of a post, kept on each save (wiki pages show their history)."""
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="revisions")
+    title = models.CharField(max_length=300)
+    body = models.TextField(blank=True)
+    by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+                           related_name="+")  # fmt: skip
+    by_chat = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class ImageRights(models.TextChoices):
     OWN = "own", "I took or made it"
     PERMISSION = "permission", "I have permission"
@@ -62,7 +114,8 @@ class ImageRights(models.TextChoices):
 
 
 class PostImage(BaseModel):
-    """A picture from the Archive used in a post, with its rights stated before publishing."""
+    """A picture or video from the Archive used in a post, with its rights stated before
+    publishing."""
 
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="images")
     file = models.ForeignKey("archive.FileAsset", on_delete=models.CASCADE, related_name="+")
@@ -71,8 +124,10 @@ class PostImage(BaseModel):
         max_length=15, choices=ImageRights.choices, default=ImageRights.UNCLEAR
     )
     credit = models.CharField(max_length=300, blank=True)
+    order = models.PositiveIntegerField(default=0)
 
     class Meta:
+        ordering = ["order", "created_at"]
         constraints = [models.UniqueConstraint(fields=["post", "file"], name="unique_post_image")]
 
 

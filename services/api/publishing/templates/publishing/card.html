@@ -1,0 +1,14 @@
+<li class="card{% if c.p.kind == 'note' %} note{% endif %}">
+  {% if c.p.kind == "note" %}
+    <p>{{ c.words }}</p>
+    {% if c.image %}<a href="{{ c.url }}"><img class="thumb" src="{{ c.image }}" alt="{{ c.image_alt }}" loading="lazy"></a>{% endif %}
+    <div class="meta"><a href="{{ c.url }}">{{ c.p.published_at|date:"j M Y" }}</a></div>
+  {% else %}
+    <div class="kind">{{ c.p.get_kind_display }}</div>
+    <h3><a href="{{ c.url }}">{{ c.p.title }}</a></h3>
+    <div class="meta">{{ c.p.published_at|date:"j F Y" }}</div>
+    {% if c.p.kind == "video" and c.video %}<video src="{{ c.video }}" controls preload="metadata" aria-label="{{ c.p.title }}"></video>
+    {% elif c.image %}<a href="{{ c.url }}"><img class="thumb" src="{{ c.image }}" alt="{{ c.image_alt }}" loading="lazy"></a>{% endif %}
+    {% if show_summary|default:True and c.summary %}<p>{{ c.summary }}</p>{% endif %}
+  {% endif %}
+</li>

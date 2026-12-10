@@ -1,0 +1,29 @@
+<section class="widget w-{{ w.width }}" aria-label="{% if w.s.heading %}{{ w.s.heading }}{% else %}{{ w.type }}{% endif %}">
+{% if w.type == "intro" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}
+  <div class="intro">{% if w.photo %}<img src="{{ w.photo }}" alt="">{% endif %}<div>{{ w.html|safe }}</div></div>
+{% elif w.type == "text" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}{{ w.html|safe }}
+{% elif w.type == "feed" or w.type == "blog" or w.type == "notes" or w.type == "videos" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}
+  {% if w.cards %}<ul class="cards">{% for c in w.cards %}{% with show_summary=w.s.show_summaries %}{% include "publishing/card.html" %}{% endwith %}{% endfor %}</ul>
+  {% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+{% elif w.type == "gallery" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}
+  {% if w.pictures %}<div class="gallery" style="grid-template-columns:repeat({{ w.s.columns }}, minmax(0,1fr))">
+  {% for g in w.pictures %}<a href="{{ g.post }}" title="{{ g.alt }}{% if g.credit %} ({{ g.credit }}){% endif %}"><img src="{{ g.url }}" alt="{{ g.alt }}" loading="lazy"></a>{% endfor %}
+  </div>{% else %}<p class="empty">No pictures yet.</p>{% endif %}
+{% elif w.type == "wiki" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}
+  {% for topic, cards in w.groups %}<h3>{{ topic }}</h3><ul>{% for c in cards %}<li><a href="{{ c.url }}">{{ c.p.title }}</a>{% if c.p.summary %} <span class="muted">· {{ c.p.summary }}</span>{% endif %}</li>{% endfor %}</ul>
+  {% empty %}<p class="empty">No wiki pages yet.</p>{% endfor %}
+{% elif w.type == "featured" %}
+  {% if w.card %}<ul class="cards">{% with c=w.card %}{% include "publishing/card.html" %}{% endwith %}</ul>{% endif %}
+{% elif w.type == "links" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}
+  <ul>{% for l in w.items %}<li><a href="{{ l.url }}" rel="me noopener">{{ l.label }}</a></li>{% endfor %}</ul>
+{% elif w.type == "timeline" %}
+  {% if w.s.heading %}<h2>{{ w.s.heading }}</h2>{% endif %}
+  <ul class="timeline">{% for i in w.items %}<li><span class="when">{{ i.when }}</span>{{ i.text }}</li>{% endfor %}</ul>
+{% endif %}
+</section>

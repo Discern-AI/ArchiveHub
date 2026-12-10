@@ -95,6 +95,8 @@ def html_to_markdown(text: str) -> tuple[str, int]:
 
 def _unique_slug(homepage, base: str, exclude=None) -> str:
     slug = (slugify(base) or "post")[:100]
+    if slug in ("page", "images", "media"):  # addresses the homepage uses itself
+        slug = f"{slug}-post"
     candidate, n = slug, 2
     taken = Post.objects.filter(homepage=homepage).exclude(pk=exclude)
     while taken.filter(slug=candidate).exists():

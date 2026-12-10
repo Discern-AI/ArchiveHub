@@ -1,14 +1,21 @@
 {% extends "publishing/base.html" %}
 {% block title %}{{ p.title }} · {{ h.title }}{% endblock %}
-{% block description %}{{ p.summary }}{% endblock %}
-{% block head %}{% if p.original_url %}<link rel="canonical" href="{{ p.original_url }}">{% endif %}{% endblock %}
+{% block description %}{{ card.summary }}{% endblock %}
+{% block head %}
+{% if p.original_url %}<link rel="canonical" href="{{ p.original_url }}">{% endif %}
+<meta property="og:title" content="{{ p.title }}">
+<meta property="og:description" content="{{ card.summary }}">
+{% if card.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ card.image }}">{% endif %}
+{% endblock %}
 {% block main %}
-<article>
-<h1>{{ p.title }}</h1>
+<article class="narrow">
+{% if p.kind == "wiki" %}<div class="kind">Wiki · {{ p.get_topic_display|default:"Other" }}</div>{% endif %}
+{% if p.kind != "note" %}<h1>{{ p.title }}</h1>{% endif %}
 <div class="meta">
   {{ p.published_at|date:"j F Y" }}
   {% if p.original_url %} · First published at <a href="{{ p.original_url }}" rel="nofollow">{{ p.original_url }}</a>{% if p.first_published %} on {{ p.first_published|date:"j F Y" }}{% endif %}{% endif %}
 </div>
-{{ body|safe }}
+{% if p.kind == "note" %}<div style="font-size:1.3rem">{{ body|safe }}</div>{% else %}{{ body|safe }}{% endif %}
+{% if linked_from %}<aside><h2>Pages that link here</h2><ul>{% for l in linked_from %}<li><a href="{{ l.url }}">{{ l.title }}</a></li>{% endfor %}</ul></aside>{% endif %}
 </article>
 {% endblock %}

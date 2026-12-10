@@ -77,9 +77,21 @@ class LifeAndTimesInput(_Input):
 
 
 class DraftPostInput(_Input):
-    title: str = Field(min_length=1, max_length=300)
-    body: str = Field(min_length=1, max_length=20000)
+    kind: Literal["note", "article", "photo", "video", "wiki"] = "article"
+    title: str = Field(default="", max_length=300)
+    body: str = Field(default="", max_length=20000)
     summary: str = Field(default="", max_length=500)
+    topic: Literal["person", "family", "place", "period", "idea", "other", ""] = ""
+    blog_only: bool = False
+    post_id: str = Field(default="", max_length=36)
+
+
+class HomepageDesignInput(_Input):
+    pass
+
+
+class ChangeHomepageInput(_Input):
+    changes: list[dict[str, Any]] = Field(min_length=1, max_length=30)
 
 
 class FindServiceProviderInput(_Input):
@@ -260,13 +272,43 @@ TOOL_SPECS.append(
 TOOL_SPECS.append(
     (
         "draft_post",
-        "Save a draft post on the user's homepage, only when they ask you to write one up. "
-        "Body uses a small Markdown subset: ## and ### headings, > quotes, - lists, **bold**, "
-        "*italic*, [text](https://...). It stays a draft: the user checks it (pictures' "
-        "rights, living people named) and publishes it themselves. You can't publish. Don't "
-        "name people who may be living unless the user has said they agree. Returns a link "
-        "to the draft.",
+        "Save a draft post on the user's homepage, only when they ask you to write one up, or "
+        "change a draft (give post_id). Kinds: note (a short post, up to 1,000 characters, "
+        "no title needed), article (long, with a title; blog_only keeps it to the Blog page), "
+        "photo (pictures or art with a caption), video, and wiki (a page about a person, "
+        "family, place, period or idea: give a topic, and link other wiki pages with "
+        "[[Their title]]). Body uses a small Markdown subset: ## and ### headings, > quotes, "
+        "- lists, **bold**, *italic*, [text](https://...). Pictures and videos are added by "
+        "the user in the editor. It stays a draft: the user checks it (rights, living people "
+        "named) and publishes it themselves. You can't publish. Don't name people who may be "
+        "living unless the user has said they agree. Returns a link to the draft.",
         DraftPostInput,
+    )
+)
+
+TOOL_SPECS.append(
+    (
+        "homepage_design",
+        "Read the user's homepage design: its pages, the widgets on each (with their ids and "
+        "settings), the theme, the widget types available and their settings, and whether "
+        "there are unpublished changes. Call it before change_homepage.",
+        HomepageDesignInput,
+    )
+)
+
+TOOL_SPECS.append(
+    (
+        "change_homepage",
+        "Change the draft of the user's homepage design when they ask. All the changes apply "
+        "or none do. Each change is an object with op: add_widget {type, page, width "
+        "(full|half|third), position, settings}; update_widget {id, settings, width}; "
+        "move_widget {id, page, position}; remove_widget {id}; add_page {title}; "
+        "update_page {page, title, position}; remove_page {page}; set_theme {theme: {accent, "
+        'font, header}}. Pages are named by their address ("" is Home). Widget types: intro, '
+        "text, feed, blog, notes, gallery, videos, wiki, featured, links, timeline. The user "
+        "sees the changes in their designer and publishes them; you can't publish. Returns "
+        "what changed and links to preview and publish.",
+        ChangeHomepageInput,
     )
 )
 
@@ -296,6 +338,8 @@ TOOL_LABELS = {
     "explain_record": "Explaining the record",
     "life_and_times": "Looking up life and times",
     "draft_post": "Saving a draft post",
+    "homepage_design": "Looking at your homepage design",
+    "change_homepage": "Changing your homepage draft",
     "find_service_provider": "Looking in the directory",
 }
 
@@ -537,21 +581,102 @@ class ToolKit:
         self.log("Searched", f"Life and times data for {args.year}")
         return out
 
+    def _homepage(self):
+        from publishing.models import Homepage
+
+        return Homepage.objects.filter(owner=self.user).first()
+
+    NO_HOMEPAGE = {"saved": False, "note": "The user hasn't set up a homepage yet. They can "
+                   "do that at /homepage, then ask again.", "link": "/homepage"}  # fmt: skip
+
     def _draft_post(self, args: DraftPostInput) -> dict[str, Any]:
-        from publishing.models import Homepage, Post, Source
+        from publishing.api import PostIn, create_post_for, note_title
+        from publishing.check import NOTE_LIMIT
+        from publishing.models import PageStatus, PostRevision
         from publishing.wordpress import _unique_slug
 
-        h = Homepage.objects.filter(owner=self.user).first()
+        h = self._homepage()
         if h is None:
-            return {"saved": False, "note": "The user hasn't set up a homepage yet. They can "
-                    "do that at /homepage, then ask again.", "link": "/homepage"}  # fmt: skip
-        p = Post.objects.create(homepage=h, title=args.title.strip(), body=args.body,
-                                summary=args.summary, source=Source.CHAT,
-                                slug=_unique_slug(h, args.title))  # fmt: skip
-        self.log("Saved", f"Draft post “{p.title}”")
-        return {"saved": True, "status": "draft", "link": f"/homepage/posts/{p.id}",
+            return self.NO_HOMEPAGE
+        if args.kind in ("article", "wiki") and not args.title.strip():
+            return {"saved": False, "note": "Articles and wiki pages need a title."}
+        if args.kind in ("note", "article", "wiki") and not args.body.strip():
+            return {"saved": False, "note": "There are no words to save."}
+        if args.kind == "note" and len(args.body) > NOTE_LIMIT:
+            return {"saved": False, "note": f"Short posts are up to {NOTE_LIMIT} characters; "
+                    "make it an article, or shorten it."}  # fmt: skip
+        if args.post_id:
+            p = h.posts.filter(pk=args.post_id).first() if _is_uuid(args.post_id) else None
+            if p is None:
+                return {"saved": False, "note": "That post isn't on the user's homepage."}
+            if p.status == PageStatus.PUBLISHED:
+                return {"saved": False, "note": "That post is published. The user can edit it "
+                        "in the editor, which takes it back to a draft.",
+                        "link": f"/homepage/posts/{p.id}"}  # fmt: skip
+            PostRevision.objects.create(post=p, title=p.title, body=p.body, by=self.user,
+                                        by_chat=True)  # fmt: skip
+            title = args.title.strip() or (note_title(args.body) if args.kind == "note" else "")
+            if title and title != p.title and p.published_at is None:
+                p.slug = _unique_slug(h, title, exclude=p.pk)
+            p.kind, p.title, p.body = args.kind, title or p.title, args.body or p.body
+            p.summary, p.in_feed = args.summary or p.summary, not args.blog_only
+            p.topic = args.topic if args.kind == "wiki" else ""
+            p.save()
+            action = "Changed"
+        else:
+            fields = PostIn(
+                kind=args.kind,
+                title=args.title,
+                body=args.body,
+                summary=args.summary,
+                topic=args.topic,
+                in_feed=not args.blog_only,
+            )
+            p = create_post_for(h, fields, self.user, by_chat=True)
+            action = "Saved"
+        self.log("Saved", f"Draft {p.get_kind_display().lower()} “{p.title}”")
+        needs = {"photo": " Add the pictures in the editor.", "video": " Add the video in the "
+                 "editor (upload it or record it there)."}.get(p.kind, "")  # fmt: skip
+        return {"saved": True, "action": action, "id": str(p.id), "kind": p.kind,
+                "status": "draft", "link": f"/homepage/posts/{p.id}",
                 "note": "Saved as a draft. Nothing is public: the user checks and publishes "
-                "it from the link."}  # fmt: skip
+                f"it from the link.{needs}"}  # fmt: skip
+
+    def _homepage_design(self, args: HomepageDesignInput) -> dict[str, Any]:
+        from publishing import layout as design
+
+        h = self._homepage()
+        if h is None:
+            return self.NO_HOMEPAGE
+        self.log("Searched", "Your homepage design")
+        posts = [{"id": str(p.id), "kind": p.kind, "title": p.title, "status": p.status}
+                 for p in h.posts.all()[:40]]  # fmt: skip
+        return {"homepage": f"/h/{h.slug}/", "live": h.live,
+                "draft": {"theme": h.draft_layout.get("theme"),
+                          "pages": design.describe(h.draft_layout)},
+                "unpublished_changes": h.draft_layout != h.layout,
+                "widget_types": {c["type"]: {"what": c["help"], "settings": list(c["fields"])}
+                                 for c in design.catalogue()},
+                "theme_options": {k: list(v[2]) for k, v in design.THEME.items()
+                                  if v[0] == "choice"},
+                "posts": posts}  # fmt: skip
+
+    def _change_homepage(self, args: ChangeHomepageInput) -> dict[str, Any]:
+        from publishing import layout as design
+        from publishing.api import change_design
+
+        h = self._homepage()
+        if h is None:
+            return self.NO_HOMEPAGE
+        try:
+            notes = change_design(h, args.changes, by_chat=True)
+        except (design.LayoutError, TypeError, ValueError) as exc:
+            return {"saved": False, "note": f"Nothing was changed: {exc}"}
+        self.log("Saved", "Homepage draft: " + " ".join(notes))
+        return {"saved": True, "changed": notes, "pages": design.describe(h.draft_layout),
+                "preview": f"/h/{h.slug}/?preview=draft", "designer": "/homepage/design",
+                "note": "These are in the draft. The user previews and publishes them in the "
+                "designer, where they can also undo them."}  # fmt: skip
 
     def cite_connector(self, r: ConnectorRecord, source_name: str) -> int:
         connector = get_connector(r.connector)

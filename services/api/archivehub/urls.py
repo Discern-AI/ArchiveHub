@@ -15,6 +15,8 @@ urlpatterns = [
     # Public homepages, rendered on the server.
     path("h/<slug:slug>/", public.homepage, name="homepage"),
     path("h/<slug:slug>/images/<uuid:file_id>", public.image, name="homepage-image"),
+    path("h/<slug:slug>/media/<uuid:file_id>", public.media, name="homepage-media"),
+    path("h/<slug:slug>/page/<slug:page_slug>/", public.page, name="homepage-page"),
     path("h/<slug:slug>/<slug:post_slug>/", public.post, name="homepage-post"),
     path("h/<slug:slug>/<path:path>", public.old_address, name="homepage-old-address"),
 ]

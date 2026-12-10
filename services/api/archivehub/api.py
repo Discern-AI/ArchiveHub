@@ -6,6 +6,7 @@ from ninja.security import django_auth
 from archive.api import router as archive_router
 from billing.api import router as billing_router
 from community.api import router as community_router
+from community.communities import router as communities_router
 from culture.api import router as culture_router
 from directory.api import router as directory_router
 from explorer.api import router as explorer_router
@@ -30,6 +31,7 @@ api.add_router("", culture_router)
 api.add_router("", publishing_router)
 api.add_router("", search_router)
 api.add_router("", community_router)
+api.add_router("", communities_router)
 api.add_router("", directory_router)
 api.add_router("", billing_router)
 

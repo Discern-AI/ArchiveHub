@@ -119,7 +119,8 @@ def _visible_threads(user):
     qs = Thread.objects.select_related("category", "author")
     if is_moderator(user):
         return qs
-    return qs.filter(hidden=False).exclude(author__in=_blocked_ids(user))
+    qs = qs.filter(hidden=False, category__hidden=False)
+    return qs.exclude(author__in=_blocked_ids(user))
 
 
 # --- Forums ----------------------------------------------------------------------------
@@ -238,7 +239,8 @@ def reply(request: HttpRequest, thread_id: UUID, payload: PostIn):
         thread=thread, author=request.user, body=_clean(payload.body, MAX_BODY, "post")
     )
     thread.last_post_at = post.created_at
-    thread.save(update_fields=["last_post_at", "updated_at"])
+    thread.comment_count += 1
+    thread.save(update_fields=["last_post_at", "comment_count", "updated_at"])
     return Status(201, _post_json(post, request.user, set(), False))
 
 
@@ -360,7 +362,8 @@ def _preview(kind: str, obj) -> dict[str, Any]:
         return {"title": obj.thread.title, "text": obj.body[:500],
                 "author": public_name(obj.author),
                 "author_id": str(obj.author_id) if obj.author_id else None,
-                "link": f"/forums/threads/{obj.thread_id}", "hidden": obj.hidden}  # fmt: skip
+                "link": f"/forums/threads/{obj.thread_id}#comment-{obj.id}",
+                "hidden": obj.hidden}  # fmt: skip
     if kind == "listing":
         return {"title": obj.name, "text": obj.summary[:500], "author": public_name(obj.owner),
                 "author_id": str(obj.owner_id), "link": f"/directory/{obj.id}",

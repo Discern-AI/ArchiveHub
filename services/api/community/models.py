@@ -69,14 +69,87 @@ class ForumMembership(BaseModel):
         return bool(self.suspended_until and self.suspended_until > timezone.now())
 
 
+class CommunityTopic(models.TextChoices):
+    PLACE = "place", "A place"
+    FAMILY = "family", "A family or surname"
+    PERIOD = "period", "A period of history"
+    RECORDS = "records", "Records and research"
+    SUBJECT = "subject", "A subject (pubs, the military, trades…)"
+    OTHER = "other", "Something else"
+
+
 class Category(BaseModel):
+    """A community (called a category before WP15). The starting ones have no creator."""
+
     slug = models.SlugField(max_length=60, unique=True)
     name = models.CharField(max_length=100)
     description = models.CharField(max_length=300, blank=True)
     order = models.PositiveIntegerField(default=0)
+    topic = models.CharField(max_length=10, choices=CommunityTopic.choices, default="other")
+    about = models.TextField(blank=True, help_text="A longer welcome, shown on the side")
+    community_rules = models.JSONField(default=list, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="+",
+    )  # fmt: skip
+    # Who can post: anyone who's joined, or only its moderators (an announcements board).
+    restricted = models.BooleanField(default=False)
+    hidden = models.BooleanField(default=False)
+    hidden_reason = models.CharField(max_length=300, blank=True)
 
     class Meta:
         ordering = ["order", "name"]
+
+
+class Role(models.TextChoices):
+    MEMBER = "member", "Member"
+    MODERATOR = "moderator", "Moderator"
+    OWNER = "owner", "Founder"
+
+
+class CommunityMember(BaseModel):
+    community = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="communities"
+    )
+    role = models.CharField(max_length=10, choices=Role.choices, default=Role.MEMBER)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["community", "user"], name="unique_community_member")
+        ]
+
+
+class CommunityBan(BaseModel):
+    community = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="bans")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    reason = models.CharField(max_length=300)
+    until = models.DateTimeField(null=True, blank=True, help_text="Empty: until lifted")
+    by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    @property
+    def active(self) -> bool:
+        return self.until is None or self.until > timezone.now()
+
+
+class Flair(BaseModel):
+    """A label a community offers for its posts, e.g. "Solved" or "Photo to identify"."""
+
+    community = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="flairs")
+    name = models.CharField(max_length=40)
+    colour = models.CharField(max_length=10, default="green")
+
+    class Meta:
+        ordering = ["name"]
+
+
+class PostKind(models.TextChoices):
+    TEXT = "text", "Text"
+    LINK = "link", "Link"
+    IMAGE = "image", "Picture"
+    VIDEO = "video", "Video"
 
 
 class Thread(BaseModel):
@@ -89,6 +162,18 @@ class Thread(BaseModel):
     hidden = models.BooleanField(default=False)
     hidden_reason = models.CharField(max_length=300, blank=True)
     last_post_at = models.DateTimeField(default=timezone.now)
+    # WP15: a community post. Its words are its first ForumPost; the rest are comments.
+    kind = models.CharField(max_length=10, choices=PostKind.choices, default=PostKind.TEXT)
+    link_url = models.URLField(max_length=1000, blank=True)
+    media = models.ForeignKey(
+        "archive.FileAsset", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    media_rights = models.CharField(max_length=15, blank=True)
+    media_credit = models.CharField(max_length=300, blank=True)
+    flair = models.ForeignKey(Flair, null=True, blank=True, on_delete=models.SET_NULL)
+    pinned = models.BooleanField(default=False)
+    score = models.IntegerField(default=0)
+    comment_count = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["-last_post_at"]
@@ -103,9 +188,37 @@ class ForumPost(BaseModel):
     edited_at = models.DateTimeField(null=True, blank=True)
     hidden = models.BooleanField(default=False)
     hidden_reason = models.CharField(max_length=300, blank=True)
+    # A reply to another comment; empty for the post's words and top-level comments.
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.CASCADE, related_name="replies"
+    )
+    score = models.IntegerField(default=0)
 
     class Meta:
         ordering = ["created_at"]
+
+
+class Vote(BaseModel):
+    """Up (+1) or down (-1) on a post (thread) or a comment (post)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=10)  # thread | post
+    object_id = models.UUIDField()
+    value = models.SmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "kind", "object_id"], name="unique_vote")
+        ]
+
+
+class SavedPost(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    thread = models.ForeignKey(Thread, on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "thread"], name="unique_saved")]
+        ordering = ["-created_at"]
 
 
 class ReportKind(models.TextChoices):
@@ -160,6 +273,9 @@ class ModerationAction(models.Model):
         settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
     )
     action = models.CharField(max_length=30)  # hide | restore | lock | unlock | suspend ...
+    community = models.ForeignKey(
+        Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     kind = models.CharField(max_length=10)
     object_id = models.CharField(max_length=64)
     reason = models.CharField(max_length=300)

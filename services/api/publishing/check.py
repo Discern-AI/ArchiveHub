@@ -62,6 +62,9 @@ def check_post(post: Post, user) -> dict[str, Any]:
         ):
             blockers.append({"kind": "credit", "text": f"Add a credit for “{name}” (who made it, "
                              "and where it's from)."})  # fmt: skip
+        if i.file.kind == "image" and not i.file.derivatives.filter(kind="thumbnail").exists():
+            blockers.append({"kind": "preparing", "text": f"“{name}” is still being prepared "
+                             "(or couldn't be read). Try again in a moment."})  # fmt: skip
         if i.file.kind == "video":
             warnings.append({"kind": "video", "text": f"“{name}” is a video. Videos can carry "
                              "where and when they were filmed, and ArchiveHub can't remove "

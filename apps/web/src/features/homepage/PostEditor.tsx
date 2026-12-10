@@ -6,25 +6,47 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, ApiError, archiveApi } from "../../lib/api";
+import { api, ApiError, archiveApi, uploadFile } from "../../lib/api";
 import {
   homepageApi,
+  KIND_LABELS,
   previewHtml,
   RIGHTS_LABELS,
   SOURCE_LABELS,
   STATUS_LABELS,
+  TOPIC_LABELS,
   type CheckResult,
+  type PostKind,
   type Post,
   type PostImage,
   type Rights,
+  type WikiTopic,
 } from "../../lib/homepage";
+import { VideoRecorder } from "./VideoRecorder";
+
+const NOTE_LIMIT = 1000;
+const BODY_LABEL: Record<PostKind, string> = {
+  note: "What would you like to say?",
+  article: "Article",
+  photo: "Caption or story",
+  video: "About this video",
+  wiki: "Page",
+};
 
 const input = "min-h-11 rounded-lg border border-control bg-surface px-2 font-normal";
 const primary = "min-h-11 cursor-pointer rounded-lg bg-accent px-4 font-semibold text-white";
 const secondary = "min-h-11 cursor-pointer rounded-lg border border-control bg-surface px-3";
 const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
 
-type Fields = { title: string; summary: string; body: string; original_url: string };
+type Fields = {
+  title: string;
+  summary: string;
+  body: string;
+  original_url: string;
+  kind: PostKind;
+  topic: WikiTopic;
+  in_feed: boolean;
+};
 
 export function PostEditorPage() {
   const { postId = "" } = useParams();
@@ -50,8 +72,13 @@ function Editor({ post }: { post: Post }) {
     summary: post.summary,
     body: post.body ?? "",
     original_url: post.original_url,
+    kind: post.kind,
+    topic: post.topic,
+    in_feed: post.in_feed,
   };
-  const set = (k: keyof Fields, v: string) => setEdits({ ...form, [k]: v });
+  const set = <K extends keyof Fields>(k: K, v: Fields[K]) => setEdits({ ...form, [k]: v });
+  const kind = form.kind;
+  const words = form.body.length;
   const images = post.images ?? [];
   const refresh = (p?: Post) => {
     if (p) qc.setQueryData(["homepage-post", post.id], p);
@@ -117,25 +144,73 @@ function Editor({ post }: { post: Post }) {
           )}
         </span>
       </div>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Title
-        <input
-          className={`${input} font-serif text-xl`}
-          value={form.title}
-          onChange={(e) => set("title", e.target.value)}
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Summary (shown on your homepage and when shared)
-        <input
-          className={input}
-          value={form.summary}
-          onChange={(e) => set("summary", e.target.value)}
-        />
-      </label>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Kind of post
+          <select
+            className={input}
+            value={kind}
+            onChange={(e) => set("kind", e.target.value as PostKind)}
+          >
+            {(Object.keys(KIND_LABELS) as PostKind[]).map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABELS[k]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {kind === "wiki" && (
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            About
+            <select
+              className={input}
+              value={form.topic}
+              onChange={(e) => set("topic", e.target.value as WikiTopic)}
+            >
+              <option value="">Choose…</option>
+              {Object.entries(TOPIC_LABELS).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {kind === "article" && (
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={!form.in_feed}
+              onChange={(e) => set("in_feed", !e.target.checked)}
+            />
+            Only on my Blog page (not in the homepage feed)
+          </label>
+        )}
+      </div>
+      {kind !== "note" && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Title
+          <input
+            className={`${input} font-serif text-xl`}
+            value={form.title}
+            onChange={(e) => set("title", e.target.value)}
+          />
+        </label>
+      )}
+      {kind !== "note" && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Summary (shown on your homepage and when shared)
+          <input
+            className={input}
+            value={form.summary}
+            onChange={(e) => set("summary", e.target.value)}
+          />
+        </label>
+      )}
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-medium">{preview ? "Preview" : "Post"}</span>
+          <span className="text-sm font-medium">{preview ? "Preview" : BODY_LABEL[kind]}</span>
           <button type="button" className={secondary} onClick={() => setPreview(!preview)}>
             {preview ? "Edit" : "Preview"}
           </button>
@@ -149,29 +224,41 @@ function Editor({ post }: { post: Post }) {
           />
         ) : (
           <textarea
-            aria-label="Post"
-            className={`${input} min-h-72 p-3 leading-relaxed`}
+            aria-label={BODY_LABEL[kind]}
+            className={`${input} ${kind === "note" ? "min-h-32 text-lg" : kind === "photo" || kind === "video" ? "min-h-32" : "min-h-72"} p-3 leading-relaxed`}
             value={form.body}
             onChange={(e) => set("body", e.target.value)}
           />
         )}
+        {kind === "note" && (
+          <p
+            role="status"
+            className={`m-0 text-sm ${words > NOTE_LIMIT ? "font-semibold text-warning" : "text-muted"}`}
+          >
+            {words} of {NOTE_LIMIT} characters
+            {words > 280 && words <= NOTE_LIMIT && " · longer than X allows, so X gets a link"}
+          </p>
+        )}
         <p className="m-0 text-xs text-muted">
+          {kind === "wiki" && "[[Another wiki page]] links to it · "}
           ## Heading · ### Smaller heading · &gt; Quotation · - List item · **bold** · *italic* ·
           [link text](https://…)
         </p>
       </div>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        If this was first published elsewhere, its address there
-        <input
-          className={input}
-          value={form.original_url}
-          placeholder="https://"
-          onChange={(e) => set("original_url", e.target.value)}
-        />
-        <span className="font-normal text-muted">
-          Search engines are then told the original is the main copy.
-        </span>
-      </label>
+      {kind !== "note" && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          If this was first published elsewhere, its address there
+          <input
+            className={input}
+            value={form.original_url}
+            placeholder="https://"
+            onChange={(e) => set("original_url", e.target.value)}
+          />
+          <span className="font-normal text-muted">
+            Search engines are then told the original is the main copy.
+          </span>
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -188,7 +275,15 @@ function Editor({ post }: { post: Post }) {
         )}
       </div>
 
-      <Pictures post={post} images={images} onInsert={insert} onChange={() => refresh()} />
+      {kind === "wiki" && <WikiHistory postId={post.id} />}
+
+      <Pictures
+        post={post}
+        kind={kind}
+        images={images}
+        onInsert={insert}
+        onChange={() => refresh()}
+      />
 
       <section
         aria-label="Check and publish"
@@ -317,49 +412,89 @@ function CheckList({
 
 function Pictures({
   post,
+  kind,
   images,
   onInsert,
   onChange,
 }: {
   post: Post;
+  kind: PostKind;
   images: PostImage[];
   onInsert: (markdown: string) => void;
   onChange: () => void;
 }) {
   const [choosing, setChoosing] = useState(false);
+  const [error, setError] = useState("");
+  const attach = async (fileId: string, name: string) => {
+    const r = await homepageApi.attach(post.id, {
+      file_id: fileId,
+      caption: "",
+      rights: "unclear",
+      credit: "",
+    });
+    // Pictures and videos posts show their media anyway; others place it in the words.
+    if (kind !== "photo" && kind !== "video")
+      onInsert(r.markdown.replace(/^!\[[^\]]*\]/, `![${name}]`));
+    onChange();
+  };
+  const uploadAndAttach = async (file: File) => {
+    const { id } = await homepageApi.uploadsProject();
+    const f = await uploadFile(id, file);
+    if (f.status === "failed")
+      throw new ApiError(422, f.status_detail || "That file couldn't be used.");
+    await attach(f.id, f.name);
+  };
+  const title = kind === "video" ? "Video" : "Pictures and videos";
   return (
     <section
-      aria-label="Pictures"
+      aria-label={title}
       className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="m-0 text-lg font-semibold">Pictures</h2>
-        <button type="button" className={secondary} onClick={() => setChoosing(!choosing)}>
-          {choosing ? "Done" : "Add a picture from your Archive"}
-        </button>
+        <h2 className="m-0 text-lg font-semibold">{title}</h2>
+        <div className="flex flex-wrap gap-2">
+          <label className={`${secondary} inline-flex items-center`}>
+            Upload
+            <input
+              type="file"
+              className="sr-only"
+              accept={kind === "video" ? "video/*" : "image/*,video/*"}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f)
+                  uploadAndAttach(f).catch((x) => setError(errorText(x, "The upload failed.")));
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <button type="button" className={secondary} onClick={() => setChoosing(!choosing)}>
+            {choosing ? "Done" : "Choose from your Archive"}
+          </button>
+        </div>
       </div>
       <p className="m-0 text-sm text-muted">
-        Say whose each picture is before publishing. Pictures are shown from a smaller copy with
-        camera details (including any location) removed.
+        Say whose each picture or video is before publishing. Pictures are shown from a smaller copy
+        with camera details (including any location) removed.
       </p>
+      {(kind === "video" || kind === "note") && (
+        <VideoRecorder
+          onKeep={(file) =>
+            uploadAndAttach(file).catch((x) => {
+              setError(errorText(x, "The recording couldn't be saved."));
+              throw x;
+            })
+          }
+        />
+      )}
+      {error && (
+        <p role="alert" className="m-0 text-sm text-warning">
+          {error}
+        </p>
+      )}
       {images.map((i) => (
         <ImageRow key={i.id} postId={post.id} image={i} onInsert={onInsert} onChange={onChange} />
       ))}
-      {choosing && (
-        <Chooser
-          attached={new Set(images.map((i) => i.file_id))}
-          onPick={async (fileId, name) => {
-            const r = await homepageApi.attach(post.id, {
-              file_id: fileId,
-              caption: "",
-              rights: "unclear",
-              credit: "",
-            });
-            onInsert(r.markdown.replace(/^!\[[^\]]*\]/, `![${name}]`));
-            onChange();
-          }}
-        />
-      )}
+      {choosing && <Chooser attached={new Set(images.map((i) => i.file_id))} onPick={attach} />}
     </section>
   );
 }
@@ -393,11 +528,16 @@ function ImageRow({
   const needsCredit = form.rights === "permission" || form.rights === "public_domain";
   return (
     <div className="flex flex-wrap gap-3 border-t border-line-soft pt-3">
-      <img
-        src={`/api/v1/files/${image.file_id}/preview`}
-        alt=""
-        className="h-24 w-24 rounded object-cover"
-      />
+      {image.file_kind === "video" ? (
+        <span
+          className="flex h-24 w-24 items-center justify-center rounded bg-ink text-2xl text-white"
+          aria-hidden
+        >
+          ▶
+        </span>
+      ) : (
+        <Thumb fileId={image.file_id} />
+      )}
       <div className="flex min-w-60 flex-1 flex-col gap-2">
         <span className="text-sm font-medium">
           {image.file_name}
@@ -476,7 +616,7 @@ function Chooser({
     enabled: !!projectId,
   });
   const pictures = (files.data ?? []).filter(
-    (f) => f.has_preview && f.kind === "image" && !attached.has(f.id),
+    (f) => ((f.has_preview && f.kind === "image") || f.kind === "video") && !attached.has(f.id),
   );
   const [error, setError] = useState("");
   return (
@@ -510,11 +650,20 @@ function Chooser({
               onPick(f.id, f.name).catch((e) => setError(errorText(e, "Couldn't add it.")))
             }
           >
-            <img
-              src={`/api/v1/files/${f.id}/preview`}
-              alt=""
-              className="aspect-square w-full rounded object-cover"
-            />
+            {f.kind === "video" ? (
+              <span
+                className="flex aspect-square w-full items-center justify-center rounded bg-ink text-2xl text-white"
+                aria-hidden
+              >
+                ▶
+              </span>
+            ) : (
+              <img
+                src={`/api/v1/files/${f.id}/preview`}
+                alt=""
+                className="aspect-square w-full rounded object-cover"
+              />
+            )}
             <span className="block truncate">{f.name}</span>
           </button>
         ))}
@@ -568,5 +717,58 @@ function SocialText({ postId }: { postId: string }) {
         </div>
       ))}
     </div>
+  );
+}
+
+function WikiHistory({ postId }: { postId: string }) {
+  const [open, setOpen] = useState(false);
+  const revs = useQuery({
+    queryKey: ["homepage-revisions", postId],
+    queryFn: () => homepageApi.revisions(postId),
+    enabled: open,
+  });
+  return (
+    <details
+      onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
+      className="rounded-lg border border-line bg-surface p-3"
+    >
+      <summary className="cursor-pointer font-medium">Earlier versions</summary>
+      {revs.data?.length === 0 && (
+        <p className="m-0 text-sm text-muted">No earlier versions yet.</p>
+      )}
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {revs.data?.map((r) => (
+          <li key={r.id} className="border-t border-line-soft pt-2 text-sm">
+            <strong>{new Date(r.at).toLocaleString("en-GB")}</strong>
+            {r.by_chat && " · drafted in chat"}
+            <pre className="m-0 mt-1 max-h-40 overflow-auto whitespace-pre-wrap font-sans">
+              {r.body}
+            </pre>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** A new upload's preview is made in the background: until it exists, say so and retry. */
+function Thumb({ fileId }: { fileId: string }) {
+  const [tries, setTries] = useState(0);
+  const [missing, setMissing] = useState(false);
+  return (
+    <span className="relative flex h-24 w-24 items-center justify-center rounded bg-tint text-center text-xs text-muted">
+      {missing && "Preparing preview…"}
+      <img
+        key={tries}
+        src={`/api/v1/files/${fileId}/preview${tries ? `?try=${tries}` : ""}`}
+        alt=""
+        onLoad={() => setMissing(false)}
+        onError={() => {
+          setMissing(true);
+          if (tries < 10) window.setTimeout(() => setTries((t) => t + 1), 1500);
+        }}
+        className={`absolute inset-0 h-24 w-24 rounded object-cover ${missing ? "invisible" : ""}`}
+      />
+    </span>
   );
 }

@@ -322,3 +322,14 @@ The owner's two update documents ([updates/](updates/)) add to SPEC.md without r
 - **Jobs.** When `CREDITS_CHARGING` is on, confirming a job's estimate takes the credits (refused with "needs X and you have Y; nothing was charged" if the balance is short), and a job that fails or is cancelled gets them back. When it's off (the default), jobs still show estimates and nothing is taken.
 - **No money moves yet.** `PAYMENTS_PROVIDER` is `none`: buying credits and tips (ADR-009 phase 1) reply that they aren't switched on, and the pages say so. Choosing a provider, prices, VAT and consumer-law terms, and the wording of tips versus donations, need the owner and legal advice before anything is built.
 - Credits can be granted by staff with `python manage.py grant_credits <email> <credits> "<reason>"` (pilot testers, corrections).
+
+## ADR-054 — Homepages are designed as widgets, by hand or in chat, always as a draft
+
+**Status:** Accepted (2026-12-10)
+
+The owner asked (10 Dec 2026) for homepages people can rearrange and add widgets to, by hand or through chat, holding anything they'd post on social media or Substack, with a blog of their own (WP15).
+- **A layout is data, not code.** Pages and widgets are JSON validated against a fixed catalogue (`publishing/layout.py`). Each widget has typed settings. Nobody, including chat, can add HTML, scripts or embeds from other sites; text is the safe Markdown subset (ADR-050). Links must be http(s).
+- **Draft, then publish.** The designer and chat both change a draft. The public homepage changes only when its owner presses Publish design. Every change keeps the previous draft, so it can be undone, and chat's changes are labelled in the history. This extends ADR-050's rule that only the writer publishes.
+- **Post kinds**: short post (no title, 1,000 characters at most), article (optionally only on the Blog page), pictures and art, video, and wiki page (topic, `[[links]]`, backlinks, earlier versions). They share one model and one pre-publish check.
+- **Media.** Pictures are still served only from the preview copy with camera data removed. Videos are served as uploaded, because removing their location data needs a video tool we don't have yet, so the check warns about it. Browser recordings (WebM) and MOV are accepted, each checked by its file signature. Uploads for the homepage go to a private "Homepage uploads" project.
+- **Drag and drop** uses dnd-kit (MIT), which works with a mouse, touch and the keyboard.

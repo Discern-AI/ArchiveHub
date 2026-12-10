@@ -236,3 +236,40 @@ def test_chat_drafts_each_kind_and_edits_a_draft(alice, home):
     assert '"saved": false' in out
     out, _ = kit.run("draft_post", {"kind": "article", "body": "No title"})
     assert '"saved": false' in out
+
+
+def test_browser_recordings_can_be_uploaded(alice_client, home):
+    project = alice_client.post("/api/v1/home/uploads-project").json()["id"]
+    webm = b"\x1a\x45\xdf\xa3" + b"\x00" * 200
+    r = alice_client.post(f"/api/v1/projects/{project}/files",
+                          {"file": SimpleUploadedFile("recording.webm", webm)})  # fmt: skip
+    assert r.status_code == 201 and r.json()["kind"] == "video"
+    r = alice_client.post(f"/api/v1/projects/{project}/files",
+                          {"file": SimpleUploadedFile("fake.webm", b"<html>")})  # fmt: skip
+    assert r.status_code == 422
+
+
+def test_picture_still_being_prepared_blocks_publishing(alice_client, home):
+    from archive.models import Derivative, FileAsset
+
+    project = alice_client.post("/api/v1/home/uploads-project").json()["id"]
+    r = alice_client.post(f"/api/v1/projects/{project}/files",
+                          {"file": SimpleUploadedFile("mill.png", _png())})  # fmt: skip
+    f = FileAsset.objects.get(pk=r.json()["id"])
+    Derivative.objects.filter(file=f, kind="thumbnail").delete()  # as if not made yet
+    p = post(alice_client, kind="photo", title="Mill")
+    r = alice_client.post(f"/api/v1/home/posts/{p['id']}/images",
+                          {"file_id": str(f.id), "rights": "own"}, content_type=J)  # fmt: skip
+    assert r.status_code == 201
+    check = alice_client.post(f"/api/v1/home/posts/{p['id']}/check").json()
+    assert [b["kind"] for b in check["blockers"]] == ["preparing"]
+
+
+def _png() -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (50, 50), "grey").save(out, "PNG")
+    return out.getvalue()

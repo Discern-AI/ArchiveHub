@@ -30,6 +30,9 @@ ALLOWED = {
     ".m4a": "audio",
     ".wav": "audio",
     ".mp4": "video",
+    ".m4v": "video",
+    ".mov": "video",
+    ".webm": "video",
 }
 
 CONTENT_TYPES = {
@@ -138,7 +141,7 @@ def check_upload(name: str, size: int, path_or_file) -> Checked:
             return Checked("audio", "application/octet-stream")
         raise Rejected("This doesn't look like an audio file.")
     if kind == "video":
-        if head[4:8] == b"ftyp":
+        if head[4:8] == b"ftyp" or head[:4] == b"\x1a\x45\xdf\xa3":  # MP4/MOV, or WebM
             return Checked("video", "application/octet-stream")
         raise Rejected("This doesn't look like a video file.")
     raise Rejected("That type of file isn't supported yet.")

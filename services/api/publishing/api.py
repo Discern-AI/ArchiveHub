@@ -18,7 +18,7 @@ from ninja import File, Router, Schema, Status
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 
-from archive.models import Derivative, FileAsset, FileKind
+from archive.models import FileAsset, FileKind
 from core.models import audit
 from projects.permissions import visible_projects
 
@@ -344,11 +344,9 @@ def attach_image(request: HttpRequest, post_id: UUID, payload: ImageIn):
     """Attach a picture from your Archive, saying whose it is."""
     p = _post(request, post_id)
     f = get_object_or_404(FileAsset, pk=payload.file_id, project__in=visible_projects(request.user))
-    is_picture = (
-        f.kind == FileKind.IMAGE and Derivative.objects.filter(file=f, kind="thumbnail").exists()
-    )
-    if not is_picture and f.kind != FileKind.VIDEO:
-        raise HttpError(422, "Only pictures with a preview, and videos, can go in a post.")
+    # A new upload's preview may still be being made; the check waits for it.
+    if f.kind not in (FileKind.IMAGE, FileKind.VIDEO):
+        raise HttpError(422, "Only pictures and videos can go in a post.")
     i, _ = PostImage.objects.update_or_create(
         post=p, file=f, defaults={"caption": payload.caption[:500], "rights": payload.rights,
                                   "credit": payload.credit[:300]},

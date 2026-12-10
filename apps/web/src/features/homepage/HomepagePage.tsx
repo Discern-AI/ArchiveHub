@@ -10,10 +10,13 @@ import { ApiError } from "../../lib/api";
 import {
   homepageApi,
   importWordPress,
+  KIND_HELP,
+  KIND_LABELS,
   SOURCE_LABELS,
   STATUS_LABELS,
   type Homepage,
   type ImportResult,
+  type PostKind,
 } from "../../lib/homepage";
 
 const input = "min-h-11 rounded-lg border border-control bg-surface px-2 font-normal";
@@ -33,6 +36,18 @@ export function HomepagePage() {
           and approve each post.
         </p>
       </header>
+      {home.data && (
+        <Link
+          to="/homepage/design"
+          className="flex flex-col gap-1 rounded-lg border-2 border-accent bg-surface p-4 no-underline"
+        >
+          <span className="text-lg font-semibold">Design your homepage</span>
+          <span className="text-muted">
+            Arrange pages and widgets, choose colours and lettering, then publish. You can also ask
+            in chat to change it.
+          </span>
+        </Link>
+      )}
       <HomeSettings home={home.data} />
       {home.data && (
         <>
@@ -141,17 +156,51 @@ function HomeSettings({ home }: { home: Homepage | null }) {
 function Posts() {
   const navigate = useNavigate();
   const posts = useQuery({ queryKey: ["homepage-posts"], queryFn: homepageApi.posts });
+  const [filter, setFilter] = useState<PostKind | "">("");
   const create = useMutation({
-    mutationFn: () => homepageApi.create({ title: "Untitled" }),
+    mutationFn: (kind: PostKind) =>
+      homepageApi.create({ kind, title: kind === "note" ? "" : "Untitled" }),
     onSuccess: (p) => navigate(`/homepage/posts/${p.id}`),
   });
+  const shown = (posts.data ?? []).filter((p) => !filter || p.kind === filter);
   return (
     <section aria-label="Posts" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
+      <h2 className="m-0 text-lg font-semibold">Write something</h2>
+      <ul
+        aria-label="Kinds of post"
+        className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-5"
+      >
+        {(Object.keys(KIND_LABELS) as PostKind[]).map((k) => (
+          <li key={k}>
+            <button
+              type="button"
+              disabled={create.isPending}
+              onClick={() => create.mutate(k)}
+              className="flex h-full w-full cursor-pointer flex-col items-start gap-1 rounded-lg border border-line bg-surface p-3 text-left hover:bg-tint"
+            >
+              <span className="font-semibold">+ {KIND_LABELS[k]}</span>
+              <span className="text-xs text-muted">{KIND_HELP[k]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="m-0 text-lg font-semibold">Posts</h2>
-        <button type="button" className={primary} onClick={() => create.mutate()}>
-          New post
-        </button>
+        <label className="flex items-center gap-2 text-sm">
+          Show
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as PostKind | "")}
+            className="min-h-10 rounded-lg border border-control bg-surface px-2"
+          >
+            <option value="">Everything</option>
+            {(Object.keys(KIND_LABELS) as PostKind[]).map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABELS[k]}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       {posts.data?.length === 0 && (
         <p className="m-0 text-muted">
@@ -160,7 +209,7 @@ function Posts() {
         </p>
       )}
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {posts.data?.map((p) => (
+        {shown.map((p) => (
           <li
             key={p.id}
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3"
@@ -170,7 +219,7 @@ function Posts() {
                 {p.title}
               </Link>
               <span className="text-sm text-muted">
-                {SOURCE_LABELS[p.source]}
+                {KIND_LABELS[p.kind]} · {SOURCE_LABELS[p.source]}
                 {p.first_published &&
                   ` · first published ${new Date(p.first_published).toLocaleDateString("en-GB")}`}
               </span>

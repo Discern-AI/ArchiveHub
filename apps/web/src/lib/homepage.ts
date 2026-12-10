@@ -21,10 +21,42 @@ export interface PostImage {
   rights: Rights;
   credit: string;
   visibility: string;
+  file_kind?: string;
 }
+
+export type PostKind = "note" | "article" | "photo" | "video" | "wiki";
+export type WikiTopic = "person" | "family" | "place" | "period" | "idea" | "other" | "";
+
+export const KIND_LABELS: Record<PostKind, string> = {
+  note: "Short post",
+  article: "Article",
+  photo: "Pictures and art",
+  video: "Video",
+  wiki: "Wiki page",
+};
+
+export const KIND_HELP: Record<PostKind, string> = {
+  note: "A quick update, like a post on X or Facebook",
+  article: "A longer piece with a title, like a blog post or newsletter",
+  photo: "Photos, drawings or art, with captions",
+  video: "Upload a video or record one here",
+  wiki: "A page about a person, family, place, period or idea",
+};
+
+export const TOPIC_LABELS: Record<Exclude<WikiTopic, "">, string> = {
+  person: "A person",
+  family: "A family",
+  place: "A place",
+  period: "A period of history",
+  idea: "An idea or theme",
+  other: "Other",
+};
 
 export interface Post {
   id: string;
+  kind: PostKind;
+  topic: WikiTopic;
+  in_feed: boolean;
   title: string;
   slug: string;
   summary: string;
@@ -85,7 +117,63 @@ export const SOURCE_LABELS: Record<Post["source"], string> = {
   wordpress: "Imported from WordPress",
 };
 
-type PostFields = { title: string; summary: string; body: string; original_url?: string };
+type PostFields = {
+  title: string;
+  summary: string;
+  body: string;
+  original_url?: string;
+  kind?: PostKind;
+  topic?: WikiTopic;
+  in_feed?: boolean;
+};
+
+// The design ------------------------------------------------------------------
+
+export type Width = "full" | "half" | "third";
+
+export interface Widget {
+  id: string;
+  type: string;
+  width: Width;
+  settings: Record<string, unknown>;
+}
+
+export interface DesignPage {
+  slug: string;
+  title: string;
+  widgets: Widget[];
+}
+
+export interface Layout {
+  theme: Record<string, string>;
+  pages: DesignPage[];
+}
+
+export interface FieldSpec {
+  type:
+    "str" | "text" | "int" | "bool" | "choice" | "kinds" | "file" | "post" | "links" | "timeline";
+  default: unknown;
+  options: string[] | null;
+}
+
+export interface WidgetSpec {
+  type: string;
+  label: string;
+  help: string;
+  fields: Record<string, FieldSpec>;
+}
+
+export interface Design {
+  draft: Layout;
+  published: Layout;
+  unpublished_changes: boolean;
+  layout_published_at: string | null;
+  catalogue: WidgetSpec[];
+  theme_options: Record<string, string[]>;
+  history: { id: string; note: string; published: boolean; by_chat: boolean; at: string }[];
+  preview_url: string;
+  note?: string;
+}
 
 export const homepageApi = {
   get: () => request<Homepage | null>("GET", "/api/v1/home"),
@@ -107,7 +195,31 @@ export const homepageApi = {
   unpublish: (id: string) => request<Post>("POST", `/api/v1/home/posts/${id}/unpublish`),
   social: (id: string) => request<Social>("GET", `/api/v1/home/posts/${id}/social`),
   exportUrl: "/api/v1/home/export",
+  revisions: (id: string) =>
+    request<{ id: string; title: string; body: string; by_chat: boolean; at: string }[]>(
+      "GET",
+      `/api/v1/home/posts/${id}/revisions`,
+    ),
+  uploadsProject: () => request<{ id: string }>("POST", "/api/v1/home/uploads-project"),
+  design: () => request<Design>("GET", "/api/v1/home/design"),
+  saveDesign: (layout: Layout, note: string) =>
+    request<Design>("PUT", "/api/v1/home/design", { layout, note }),
+  publishDesign: () => request<Design>("POST", "/api/v1/home/design/publish"),
+  undoDesign: () => request<Design>("POST", "/api/v1/home/design/undo"),
+  discardDesign: () => request<Design>("POST", "/api/v1/home/design/discard"),
 };
+
+/** A new widget's settings: each field's default. The server checks everything. */
+export function newWidget(spec: WidgetSpec, width: Width = "full"): Widget {
+  const settings: Record<string, unknown> = {};
+  for (const [k, f] of Object.entries(spec.fields)) settings[k] = structuredClone(f.default);
+  return {
+    id: `w${Math.random().toString(16).slice(2, 8).padEnd(6, "0")}`,
+    type: spec.type,
+    width,
+    settings,
+  };
+}
 
 export async function importWordPress(file: File): Promise<ImportResult> {
   const form = new FormData();
@@ -137,6 +249,11 @@ export function previewHtml(body: string, images: PostImage[]): string {
       .replace(
         /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
         '<a href="$2" rel="nofollow noopener" target="_blank">$1</a>',
+      )
+      .replace(
+        /\[\[([^\]|]{1,200})(?:\|([^\]]{1,200}))?\]\]/g,
+        (_m, title: string, words?: string) =>
+          `<span class="underline decoration-dotted" title="Wiki page: ${title}">${words ?? title}</span>`,
       )
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
       .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, "<em>$1</em>");

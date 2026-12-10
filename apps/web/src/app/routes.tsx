@@ -12,6 +12,7 @@ import { LifelinePage } from "../features/lifeline/LifelinePage";
 import { FamilyGalleryPage } from "../features/family/Gallery";
 import { LifeReportPage } from "../features/family/LifeReport";
 import { ExplainPage } from "../features/explain/ExplainRecord";
+import { DesignerPage } from "../features/homepage/Designer";
 import { HomepagePage } from "../features/homepage/HomepagePage";
 import { PostEditorPage } from "../features/homepage/PostEditor";
 import { LineagePage, LineagesPage } from "../features/lineages/LineagesPage";
@@ -78,6 +79,7 @@ export function AppRoutes() {
           <Route path="interviews/:interviewId" element={<InterviewPage />} />
           <Route path="homepage" element={<HomepagePage />} />
           <Route path="homepage/posts/:postId" element={<PostEditorPage />} />
+          <Route path="homepage/design" element={<DesignerPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<ComingSoon title="Settings" pkg="a later package" />} />
           <Route path="*" element={<ComingSoon title="Page not found" />} />

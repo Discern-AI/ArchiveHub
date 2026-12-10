@@ -43,6 +43,7 @@ Filled in as packages are installed. Columns: package · version · licence · p
 | valkey image | 8 | BSD-3 | Dev job queue | 1 |
 | maplibre-gl | 6.14.0 | BSD-3 | Time map (loaded only on the map page) | 6 |
 | @tanstack/react-virtual | 3.14.23 | MIT | Lifeline rows: only the visible people are drawn | 9 |
+| @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities | 6.3.1, 10.0.0, 3.2.2 | MIT | Homepage designer: drag widgets and pages with a mouse, touch or the keyboard | 15 |
 | OpenFreeMap tiles (service, `liberty` style) | — | Data ODbL (© OpenStreetMap contributors), OpenMapTiles schema; free, commercial use allowed, no key (checked 2026-11-06) | Modern base map on the time map (ADR-031) | 6 |
 | NLS historic OS maps via MapTiler (service) | — | CC BY 3.0, attribution to the National Library of Scotland with a link; MapTiler's free plan is non-commercial and up to 100,000 tiles a month, so a paid plan is needed before launch (checked 2026-11-06) | Historic map layers, only when `MAPTILER_KEY` is set (ADR-031) | 6 |
 

@@ -99,6 +99,7 @@ Drafts for the first two are in OUTREACH.md §5–6. Full list: SOURCE_REGISTER.
 | Connect (WP8) | Appoint at least one moderator; set up email; post a few starter threads in each forum; invite 3–5 local historians or societies to make listings; send one test enquiry each way | WP8 |
 | Time map (WP6) | MapTiler key, then check the historic layers on screen; then 2–3 people (one older) explore Cheap Street and say whether public and private are clearly apart | WP6 |
 | Connectors | Run `check_connectors` after adding keys (Trove, DPLA, OS Names, GeoNames untested) | — |
+| Sharing (WP15 stage 4) | Connect a real Bluesky account (with an app password) and a Mastodon account, post a test from a published post with a picture, then disconnect. Try each "Open X / Threads / Bluesky / Facebook / LinkedIn" button and a Substack paste. Built from the APIs' published definitions; not yet tried against the live sites | ADR-056 |
 
 ## 6. Before any public launch
 
@@ -117,6 +118,8 @@ Drafts for the first two are in OUTREACH.md §5–6. Full list: SOURCE_REGISTER.
 | Hosting: Postgres 16 + PostGIS + pgvector, Valkey, a server for speech (GPU later) | Runs on a laptop now | ADR-004, ADR-028 |
 | Check the FFmpeg build bundled with PyAV (speech spike only) | LGPL obligations | DEPENDENCIES.md |
 | Takedown and appeal process; named moderation owner | Misuse rules | SPEC §11 |
+| Set `SOCIAL_TOKEN_KEY` (a Fernet key; see `.env.example`) and `SITE_URL`, and keep the key safe | Without it, connecting Bluesky and Mastodon is off in production; Mastodon's sign-in returns to `SITE_URL` | ADR-056 |
+| Add Bluesky and Mastodon servers to the privacy notice (what a user posts, and pictures they choose to include, go to the account they connect) | Required, and fair | ADR-056 |
 
 ## 7. Housekeeping
 
@@ -127,6 +130,8 @@ Drafts for the first two are in OUTREACH.md §5–6. Full list: SOURCE_REGISTER.
 - ESLint's development-only advisories (minimatch) wait for a typescript-eslint update.
 
 ## 8. Decisions waiting on you
+
+**Sharing (WP15, ADR-056):** whether to post directly to more sites. Each needs you to register ArchiveHub as a developer and pass their review, and some charge: X (paid API), Meta for Facebook, Instagram and Threads (app review, business verification), LinkedIn (partner programme), YouTube (Google OAuth verification and quota) and TikTok (app audit). Until then those open with the words filled in, or are copied.
 
 **Connect (WP8):**
 - Payment provider, credit prices and whether tips take a fee (ADR-053).

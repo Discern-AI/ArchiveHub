@@ -300,7 +300,16 @@ function Editor({ post }: { post: Post }) {
                 Take it down
               </button>
             </div>
-            <SocialText postId={post.id} />
+            <Link
+              to={`/homepage/posts/${post.id}/share`}
+              className="flex flex-col gap-1 rounded-lg border-2 border-accent bg-surface p-3 no-underline"
+            >
+              <span className="font-semibold">Share it elsewhere</span>
+              <span className="text-sm text-muted">
+                Versions for Bluesky, Mastodon, X, Facebook, Substack and more, and your communities
+                here. Nothing is posted until you press Post.
+              </span>
+            </Link>
           </>
         ) : (
           <>
@@ -673,49 +682,6 @@ function Chooser({
           {error}
         </p>
       )}
-    </div>
-  );
-}
-
-function SocialText({ postId }: { postId: string }) {
-  const social = useQuery({
-    queryKey: ["homepage-social", postId],
-    queryFn: () => homepageApi.social(postId),
-  });
-  const [copied, setCopied] = useState("");
-  if (!social.data) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="m-0 text-base font-semibold">Share it</h3>
-      <p className="m-0 text-sm text-muted">{social.data.note}</p>
-      {social.data.posts.map((s) => (
-        <div key={s.for} className="flex flex-col gap-1">
-          <span className="text-sm font-medium">
-            {s.for}
-            {s.limit && (
-              <span className="font-normal text-muted">
-                {" "}
-                · {s.text.length} of {s.limit} characters
-              </span>
-            )}
-          </span>
-          <textarea
-            readOnly
-            aria-label={s.for}
-            className={`${input} min-h-20 p-2`}
-            value={s.text}
-          />
-          <div>
-            <button
-              type="button"
-              className={secondary}
-              onClick={() => navigator.clipboard?.writeText(s.text).then(() => setCopied(s.for))}
-            >
-              {copied === s.for ? "Copied" : "Copy"}
-            </button>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

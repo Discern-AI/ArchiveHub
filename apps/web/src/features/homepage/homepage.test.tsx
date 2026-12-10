@@ -103,12 +103,6 @@ describe("Homepage", () => {
         }),
       "POST /api/v1/home/posts/post1/publish": () =>
         json({ ...POST, status: "published", published_at: "2026-11-11T10:00:00Z" }),
-      "GET /api/v1/home/posts/post1/social": () =>
-        json({
-          link: "http://x/h/janes-history/the-mill-fire/",
-          note: "Copy and paste these yourself.",
-          posts: [{ for: "Short posts", text: "The mill fire\nhttp://x", limit: 280 }],
-        }),
     });
     renderAt("/homepage/posts/post1");
     const user = userEvent.setup();
@@ -124,7 +118,10 @@ describe("Homepage", () => {
       }),
     );
     expect(await screen.findByRole("button", { name: "Take it down" })).toBeTruthy();
-    expect(await screen.findByLabelText("Short posts")).toBeTruthy();
+    expect(await screen.findByRole("link", { name: /Share it elsewhere/ })).toHaveAttribute(
+      "href",
+      "/homepage/posts/post1/share",
+    );
   }, 10000);
 
   it("shows blockers and offers no publish button", async () => {

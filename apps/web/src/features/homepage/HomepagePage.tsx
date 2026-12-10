@@ -48,6 +48,12 @@ export function HomepagePage() {
           </span>
         </Link>
       )}
+      {home.data && (
+        <p className="m-0 text-sm">
+          <Link to="/homepage/sharing">Connected accounts</Link>: post to Bluesky and Mastodon from
+          here.
+        </p>
+      )}
       <HomeSettings home={home.data} />
       {home.data && (
         <>

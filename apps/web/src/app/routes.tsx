@@ -15,6 +15,7 @@ import { ExplainPage } from "../features/explain/ExplainRecord";
 import { DesignerPage } from "../features/homepage/Designer";
 import { HomepagePage } from "../features/homepage/HomepagePage";
 import { PostEditorPage } from "../features/homepage/PostEditor";
+import { AccountsPage, SharePage } from "../features/homepage/Sharing";
 import { LineagePage, LineagesPage } from "../features/lineages/LineagesPage";
 import { InterviewPage } from "../features/interview/InterviewPage";
 import { MapPage } from "../features/map/MapPage";
@@ -87,6 +88,8 @@ export function AppRoutes() {
           <Route path="interviews/:interviewId" element={<InterviewPage />} />
           <Route path="homepage" element={<HomepagePage />} />
           <Route path="homepage/posts/:postId" element={<PostEditorPage />} />
+          <Route path="homepage/posts/:postId/share" element={<SharePage />} />
+          <Route path="homepage/sharing" element={<AccountsPage />} />
           <Route path="homepage/design" element={<DesignerPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<ComingSoon title="Settings" pkg="a later package" />} />

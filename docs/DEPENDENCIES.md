@@ -30,6 +30,7 @@ Filled in as packages are installed. Columns: package · version · licence · p
 | pypdf | 6.21.4 | BSD-3 | PDF text layers and page counts | 4 |
 | defusedxml | 0.7.1 | PSF | Safe parsing of Word documents and WordPress exports | 4, 7 |
 | Pillow | 13.0.0 | MIT-CMU (HPND) | Image checks, previews, EXIF removal | 4 |
+| cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause | Encrypting connected accounts' tokens (Fernet), ADR-056 | 15 |
 | Tesseract (optional binary) | — | Apache-2.0 | OCR when installed; not installed yet | 4 |
 | channels | 4.3.2 | BSD-3 | WebSockets for live interviews | 5 |
 | websockets | 17.4 | BSD-3 | WebSocket protocol for uvicorn | 5 |

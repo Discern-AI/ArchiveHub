@@ -83,12 +83,6 @@ export interface CheckResult {
   warnings: CheckItem[];
 }
 
-export interface Social {
-  link: string;
-  posts: { for: string; text: string; limit: number | null }[];
-  note: string;
-}
-
 export interface ImportResult {
   count: number;
   skipped: number;
@@ -193,7 +187,6 @@ export const homepageApi = {
       confirm_warnings: confirmWarnings,
     }),
   unpublish: (id: string) => request<Post>("POST", `/api/v1/home/posts/${id}/unpublish`),
-  social: (id: string) => request<Social>("GET", `/api/v1/home/posts/${id}/social`),
   exportUrl: "/api/v1/home/export",
   revisions: (id: string) =>
     request<{ id: string; title: string; body: string; by_chat: boolean; at: string }[]>(

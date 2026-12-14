@@ -114,3 +114,91 @@ class Note(BaseModel):
 
     class Meta:
         ordering = ["created_at"]
+
+
+# --- Stories from relatives (WP16 stage 2, ADR-058) ----------------------------------
+# The owner sends a relative a link with a few questions. The relative answers by voice
+# or in writing, with no account. Answers wait, outside the archive, until someone who
+# can edit the project accepts them (they become archive files) or declines them
+# (they're deleted).
+
+STORY_LINK_DAYS = 60
+STORY_MAX_QUESTIONS = 5
+STORY_MAX_REPLIES = 5
+
+
+def _story_token() -> str:
+    import secrets
+
+    return secrets.token_urlsafe(18)
+
+
+def story_audio_path(instance: "StoryAnswer", filename: str) -> str:
+    # Random storage name, never the sender's filename.
+    return f"story-answers/{instance.reply.request.project_id}/{uuid.uuid4().hex}"
+
+
+class StoryRequest(BaseModel):
+    project = models.ForeignKey(
+        "projects.Project", on_delete=models.CASCADE, related_name="story_requests"
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    # Anyone with the link can answer, so it's long and random. It's kept (not hashed)
+    # so the owner can copy the link again; closing the link turns it off.
+    token = models.CharField(max_length=40, unique=True, default=_story_token)
+    relative = models.CharField(max_length=120)  # who it's for, as the owner calls them
+    from_name = models.CharField(max_length=120)  # how the owner signs it
+    message = models.TextField(blank=True)
+    questions = models.JSONField(default=list)
+    expires_at = models.DateTimeField()
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Questions for {self.relative}"
+
+
+class ReplyStatus(models.TextChoices):
+    WAITING = "waiting", "Waiting for review"
+    ACCEPTED = "accepted", "Added to the archive"
+
+
+class StoryReply(BaseModel):
+    """One relative's answers. Untrusted until reviewed; declining deletes it."""
+
+    request = models.ForeignKey(StoryRequest, on_delete=models.CASCADE, related_name="replies")
+    answered_by = models.CharField(max_length=120)
+    consent_notice = models.TextField()
+    consented_at = models.DateTimeField()
+    status = models.CharField(
+        max_length=10, choices=ReplyStatus.choices, default=ReplyStatus.WAITING
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    files = models.JSONField(default=list)  # archive file ids made on accepting
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class StoryAnswer(BaseModel):
+    reply = models.ForeignKey(StoryReply, on_delete=models.CASCADE, related_name="answers")
+    number = models.PositiveSmallIntegerField()  # 1-based question number
+    question = models.TextField()  # copied, so a later edit can't change what was asked
+    text = models.TextField(blank=True)
+    audio = models.FileField(upload_to=story_audio_path, blank=True)
+    audio_type = models.CharField(max_length=40, blank=True)
+    audio_size = models.PositiveBigIntegerField(default=0)
+    audio_sha256 = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [
+            models.UniqueConstraint(fields=["reply", "number"], name="unique_story_answer")
+        ]

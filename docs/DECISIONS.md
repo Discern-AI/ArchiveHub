@@ -370,3 +370,13 @@ The owner asked (14 Dec 2026) to take what's useful from 13 open-source genealog
 - **Three free sources searched live.** Open Archives (records at least 100 years old, so living people stay out, as with The Gazette, ADR-035), WikiTree (public profiles of people who have died; a shared tree is a lead, never proof) and Internet Archive books and texts (catalogue details). Each follows its published API terms: limits, and naming ourselves (WikiTree's appId, a descriptive User-Agent).
 - **Not connected.** The Library of Congress newspaper search and Gallica answered with bot checks, so they stay as links (no scraping against terms). FamilySearch's own search isn't used behind its back: its API needs a registered app, which is an owner decision (WP16 stage 7).
 
+## ADR-058 — Stories from relatives: a link with questions, answered without an account, kept only after review
+
+**Status:** Accepted (2026-12-14)
+
+The owner asked (14 Dec 2026) for a way to ask relatives for stories (WP16 stage 2). The idea came from folkbranch (AGPL), whose code wasn't used.
+- **A link the owner sends.** Someone who can edit a project writes up to five questions (with suggestions to start from) and gets a link. ArchiveHub sends nothing: the owner copies the link or opens their own email with it filled in. Anyone with the link can answer, so it's long and random (`secrets.token_urlsafe(18)`, 144 bits). It's stored as it is, not hashed, so the owner can copy it again. It stops working after 60 days, after five sets of answers, or when the owner turns it off.
+- **No account for the relative.** The page shows the questions, the owner's chosen name and note, and nothing about the project. The relative records (up to 10 minutes and 15 MB a question) or types each answer, gives their name and ticks a box agreeing to the notice; the notice is stored word for word with the answers. The requests from this page carry no cookies.
+- **Untrusted until reviewed.** Answers are kept apart from the archive. The type of a recording is read from its bytes, never from its name or the browser's label. Editors can listen and read, then either **add them to the archive** or **decline**. Adding makes a text file of the questions and typed answers, plus each recording unchanged (same SHA-256), in a "Stories from relatives" folder, recording who answered and which question; the waiting copies are then removed, so only one copy is kept. Declining deletes the answers and recordings straight away, after a confirmation. Viewers can't see or decide on answers.
+- **Not yet.** Recordings aren't transcribed automatically (the archive's audio transcription comes later), and there's no email notice when answers arrive: the project page shows what's waiting.
+

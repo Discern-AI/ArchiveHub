@@ -32,6 +32,8 @@ import {
   MyListingsPage,
 } from "../features/connect/Directory";
 import { CreditsPage, ModerationPage, ProfilePage } from "../features/connect/Account";
+import { StoriesPage } from "../features/stories/StoriesPage";
+import { TellPage } from "../features/stories/TellPage";
 
 function RequireAuth() {
   const session = useSession();
@@ -53,6 +55,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/signin" element={<SignInPage />} />
       <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/tell/:token" element={<TellPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
           <Route index element={<Navigate to="/chat" replace />} />
@@ -78,6 +81,7 @@ export function AppRoutes() {
           <Route path="moderation" element={<ModerationPage />} />
           <Route path="archive" element={<ArchivePage />} />
           <Route path="projects/:projectId/people" element={<FamilyPage />} />
+          <Route path="projects/:projectId/stories" element={<StoriesPage />} />
           <Route path="projects/:projectId/lifeline" element={<LifelinePage />} />
           <Route path="projects/:projectId/gallery" element={<FamilyGalleryPage />} />
           <Route path="projects/:projectId/people/:personId/report" element={<LifeReportPage />} />

@@ -77,6 +77,9 @@ export function ProjectPage() {
           <Link to={`/projects/${p.id}/people`} className="flex min-h-11 items-center font-medium">
             Family tree
           </Link>
+          <Link to={`/projects/${p.id}/stories`} className="flex min-h-11 items-center font-medium">
+            Stories from relatives
+          </Link>
         </section>
       </div>
 

@@ -126,6 +126,19 @@ class Source(BaseModel):
     last_checked = models.DateField(null=True, blank=True)
     next_action_owner = models.CharField(max_length=100, blank=True)
     scores = models.JSONField(default=dict, blank=True, help_text="Acceptance scorecard, 0–5")
+    countries = models.JSONField(
+        default=list, blank=True, help_text="Country codes covered; * for worldwide"
+    )
+    how_to_search = models.TextField(blank=True)
+    search_url = models.CharField(
+        max_length=500,
+        blank=True,
+        help_text="The site's own search, with {given}, {surname}, {year_from}, {year_to}, "
+        "{place} or {q} to fill in",
+    )
+    origin = models.CharField(
+        max_length=300, blank=True, help_text="The catalogue this entry came from, if not ours"
+    )
 
     class Meta:
         ordering = ["name"]

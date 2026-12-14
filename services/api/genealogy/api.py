@@ -15,6 +15,8 @@ from ninja.errors import HttpError
 from core.models import audit
 from history import queries
 from history.models import Assertion, AssertionEvidence, LivingStatus, Method, Person
+from history.search_links import Who
+from history.search_links import for_person as search_links_for
 from projects.permissions import editable_projects, visible_projects
 
 from .changes import blockers, undo
@@ -218,10 +220,18 @@ def where_to_look_for(request: HttpRequest, project_id: UUID, person_id: UUID) -
             facts[event] = {"year": year, "place": p.value if p else ""}
     places = " ".join(f["place"] for f in facts.values())
     steps = where_to_look(facts, record_office_for(places), person.sex)
+    born = (facts.get("birth") or facts.get("baptism") or {}).get("year")
+    who = Who.from_name(
+        person.name,
+        year_from=born - 2 if born else None,
+        year_to=born + 2 if born else None,
+        place=(facts.get("birth") or facts.get("baptism") or {}).get("place", ""),
+    )
     return {
         "steps": [s.to_dict() for s in steps],
         "note": "Where records would be if they exist; a search may find nothing. "
         "Routes marked as leads haven't been checked against official guidance yet.",
+        "search": search_links_for(who, [f["place"] for f in facts.values() if f["place"]]),
     }
 
 

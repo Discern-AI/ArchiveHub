@@ -30,6 +30,21 @@ class _Input(BaseModel):
 class SearchDirectoryInput(_Input):
     query: str = Field(min_length=1, max_length=200)
     record_type: str | None = Field(default=None, max_length=100)
+    place: str = Field(
+        default="",
+        max_length=200,
+        description="A place or country, to keep to sources covering it (or worldwide ones)",
+    )
+
+
+class SearchLinksInput(_Input):
+    given: str = Field(default="", max_length=100)
+    surname: str = Field(min_length=1, max_length=100)
+    year_from: int | None = Field(default=None, ge=1000, le=2100)
+    year_to: int | None = Field(default=None, ge=1000, le=2100)
+    place: str = Field(
+        default="", max_length=200, description="Where they lived, with the country or county"
+    )
 
 
 class SearchRecordsInput(_Input):
@@ -131,6 +146,9 @@ CONNECTOR_KEYS = Literal[
     "met-museum",
     "art-institute-chicago",
     "openalex",
+    "open-archives",
+    "wikitree",
+    "internet-archive",
 ]
 
 
@@ -199,7 +217,12 @@ TOOL_SPECS: list[tuple[str, str, type[BaseModel]]] = [
         "worldwide with locations and other spellings. 'met-museum' and "
         "'art-institute-chicago': museum objects and artworks, to show what things of a period "
         "looked like (context, not family evidence). 'openalex': academic articles, books and "
-        "theses, e.g. local history research. Some sources may not be set up "
+        "theses, e.g. local history research. 'open-archives': birth, marriage, death, church and "
+        "other records from Dutch and Belgian archives and some others, at least 100 years "
+        "old; add years to the name ('Jan Jansen 1850-1860'). 'wikitree': WikiTree's shared "
+        "family tree, people who have died, given as 'Firstname Surname'; a lead to records, "
+        "never proof. 'internet-archive': digitised books, directories and histories by title, "
+        "author or subject. Some sources may not be set up "
         "on this server; the result says so. Live sources receive the query: never include "
         "names of living people or private details from the user's files. A name match is "
         "a possible match, not the same person. Returns numbered records to cite.",
@@ -347,6 +370,19 @@ TOOL_SPECS.append(
     )
 )
 
+TOOL_SPECS.append(
+    (
+        "search_links",
+        "Ready search links for a person who has died, in the archives and databases that "
+        "cover where they lived (from a directory of about 450 sources worldwide), plus the "
+        "other archives for those countries with advice on searching them. Give the place "
+        "with its country or county. Nothing is searched: each link opens that site's own "
+        "search with the name filled in, so it's safe for any site. Give the links; say a "
+        "hit there is a lead until the record itself is seen.",
+        SearchLinksInput,
+    )
+)
+
 TOOL_LABELS = {
     "search_source_directory": "Searching the source directory",
     "search_records": "Searching records",
@@ -364,6 +400,7 @@ TOOL_LABELS = {
     "change_homepage": "Changing your homepage draft",
     "prepare_share": "Writing it up for other sites",
     "find_service_provider": "Looking in the directory",
+    "search_links": "Making search links",
 }
 
 
@@ -821,8 +858,11 @@ class ToolKit:
     # Tools ------------------------------------------------------------------------
 
     def _search_source_directory(self, args: SearchDirectoryInput) -> dict[str, Any]:
-        sources = queries.search_sources(args.query, args.record_type)
-        self.log("Searched", f"The source directory for “{args.query}” ({len(sources)} found)")
+        sources = queries.search_sources(args.query, args.record_type, place=args.place)
+        where = f" covering {args.place}" if args.place else ""
+        self.log(
+            "Searched", f"The source directory for “{args.query}”{where} ({len(sources)} found)"
+        )
         out = []
         unreachable = 0
         for s in sources:
@@ -842,10 +882,45 @@ class ToolKit:
                     "access": s.get_access_type_display(),
                     "cost": s.get_cost_display(),
                     "conditions": s.conditions,
+                    "how_to_search": s.how_to_search or None,
                     "url": s.url or None,
                 }
             )
         return {"results": out, "note": "Entries describe sources; they are not records."}
+
+    def _search_links(self, args: SearchLinksInput) -> dict[str, Any]:
+        from history.search_links import Who, for_person
+
+        who = Who(args.given.strip(), args.surname.strip(), args.year_from, args.year_to,
+                  args.place.strip())  # fmt: skip
+        found = for_person(who, [args.place] if args.place else [], limit_archives=12)
+        self.log("Searched", f"The source directory for sites covering {args.place or 'anywhere'}")
+        links = [
+            {
+                "cite": self.cite("link", x["key"], x["name"], x["url"], x["name"]),
+                "site": x["name"],
+                "covers": x["covers"],
+                "cost": x["cost"],
+                "how_to_search": x["how"] or None,
+            }
+            for x in found["links"][:20]
+        ]
+        archives = [
+            {
+                "cite": self.cite("link", x["key"], x["name"], x["url"], x["name"]),
+                "name": x["name"],
+                "holds": x["what"],
+                "cost": x["cost"],
+                "how_to_search": x["how"] or None,
+            }
+            for x in found["archives"]
+        ]
+        return {
+            "countries": [c["name"] for c in found["countries"]],
+            "search_links": links,
+            "other_archives": archives,
+            "note": found["note"] + " Entries we haven't checked yet are leads.",
+        }
 
     def _search_records(self, args: SearchRecordsInput) -> dict[str, Any]:
         records = queries.search_records(args.query, args.year_from, args.year_to)

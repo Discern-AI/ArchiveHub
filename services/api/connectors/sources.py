@@ -181,7 +181,7 @@ def http_get_json(
     Error messages never include the URL, so API keys in query strings can't leak into
     logs or the "What I checked" list.
     """
-    full = f"{url}?{urllib.parse.urlencode(params)}" if params else url
+    full = f"{url}?{urllib.parse.urlencode(params, doseq=True)}" if params else url
     if not url.startswith("https://"):
         raise BadQuery("Only https sources are allowed")
     request = urllib.request.Request(  # noqa: S310
@@ -322,11 +322,18 @@ def _time(value: Any) -> str | None:
 
 # --- Registry ----------------------------------------------------------------------
 
+from .genealogy import GENEALOGY_CONNECTORS  # noqa: E402
 from .live import LIVE_CONNECTORS  # noqa: E402 - live.py uses this module's HTTP helper
 
 CONNECTORS: dict[str, SourceConnector] = {
     c.key: c
-    for c in (ReferenceConnector(), OldMapNamesConnector(), WikidataConnector(), *LIVE_CONNECTORS)
+    for c in (
+        ReferenceConnector(),
+        OldMapNamesConnector(),
+        WikidataConnector(),
+        *LIVE_CONNECTORS,
+        *GENEALOGY_CONNECTORS,
+    )
 }
 
 

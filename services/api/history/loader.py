@@ -26,7 +26,8 @@ def _read(name: str):
 
 
 def load_sources() -> int:
-    rows = _read("sources.json")
+    # Our own checked entries, then the world catalogue (WP16, from MIT-licensed catalogues).
+    rows = _read("sources.json") + _read("sources_world.json")
     for row in rows:
         row = dict(row)
         key = row.pop("key")

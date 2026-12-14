@@ -27,7 +27,13 @@
     "tier": "A",
     "review_status": "page_read",
     "plan": "Hosted as 'Old map names (OS six-inch, c.1900)', Newbury and West Berkshire first (WP3).",
-    "last_checked": "2026-11-05"
+    "last_checked": "2026-11-05",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "wikidata",
@@ -54,7 +60,13 @@
     "plan": "Live search connector (WP3).",
     "last_checked": "2026-11-05",
     "storage_policy": "full_copy",
-    "conditions": "No attribution or commercial limits on the data. API clients must send a descriptive User-Agent."
+    "conditions": "No attribution or commercial limits on the data. API clients must send a descriptive User-Agent.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "tna-discovery",
@@ -84,7 +96,14 @@
     "tier": "A",
     "review_status": "page_read",
     "plan": "Live connector built (WP6); switched on by TNA_DISCOVERY_ENABLED once registered. Nothing it returns is stored (ADR-034).",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "Search the catalogue by name: WWI medal cards, army and navy records and pre-1858 wills are downloadable.",
+    "search_url": "https://discovery.nationalarchives.gov.uk/results/r?_q={q}",
+    "origin": ""
   },
   {
     "key": "europeana",
@@ -114,7 +133,13 @@
     "plan": "Live connector built (WP6); switched on when EUROPEANA_API_KEY is set (ADR-034).",
     "storage_policy": "metadata_only",
     "licence": "Metadata CC0 1.0; each item has its own rights statement",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "openhistoricalmap",
@@ -137,7 +162,13 @@
     "status_label": "potential_integration",
     "tier": "A",
     "review_status": "not_checked",
-    "plan": "Test for the time map; check Newbury coverage."
+    "plan": "Test for the time map; check Newbury coverage.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "familysearch",
@@ -165,7 +196,13 @@
     "status_label": "external_only",
     "tier": "B/C",
     "review_status": "partly_checked",
-    "plan": "Link out; apply for API access early."
+    "plan": "Link out; apply for API access early.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "Search the index by name, but never stop there: much is not indexed. Open the image of every hit and cite the image, not the index.",
+    "search_url": "https://www.familysearch.org/search/record/results?q.givenName={given}&q.surname={surname}&q.birthLikeDate.from={year_from}&q.birthLikeDate.to={year_to}&q.birthLikePlace={place}",
+    "origin": ""
   },
   {
     "key": "vision-of-britain",
@@ -191,7 +228,13 @@
     "status_label": "external_only",
     "tier": "B/D",
     "review_status": "page_read",
-    "plan": "Later context layer."
+    "plan": "Later context layer.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "free-uk-genealogy",
@@ -221,7 +264,13 @@
     "status_label": "external_only",
     "tier": "A/B",
     "review_status": "page_read",
-    "plan": "Link out, then contact them."
+    "plan": "Link out, then contact them.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "Volunteer index/transcript. Excellent lead and variant-search layer; inspect scan/certificate/register before asserting fine detail. The charity explicitly identifies these as volunteer transcriptions of public records. Search words: BMD, civil registration, census piece/folio/page, parish, chapelry, baptism, banns, marriage, burial, denomination, register type, batch, transcription, coverage.",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "icem",
@@ -245,7 +294,13 @@
     "status_label": "external_only",
     "tier": "C/D",
     "review_status": "page_read",
-    "plan": "Research use only until cleared."
+    "plan": "Research use only until cleared.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "gro",
@@ -270,7 +325,13 @@
     "status_label": "external_only",
     "tier": "B/C",
     "review_status": "not_checked",
-    "plan": "Link out and explain how to order."
+    "plan": "Link out and explain how to order.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "Online indexes have gaps: births 1837–1934 and from 1984; deaths 1837–1957 and from 1984 (recent indexes end two years ago). Use FreeBMD or other indexes for gaps; certificate/PDF/image orders cost money.",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "findmypast",
@@ -296,7 +357,14 @@
     "status_label": "external_only",
     "tier": "C",
     "review_status": "partly_checked",
-    "plan": "Link out; explore a partnership."
+    "plan": "Link out; explore a partnership.",
+    "countries": [
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "ancestry",
@@ -320,7 +388,13 @@
     "status_label": "external_only",
     "tier": "C",
     "review_status": "not_checked",
-    "plan": "Directory only; users can import their own GEDCOM exports."
+    "plan": "Directory only; users can import their own GEDCOM exports.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "scotlandspeople",
@@ -344,7 +418,13 @@
     "status_label": "external_only",
     "tier": "C",
     "review_status": "not_checked",
-    "plan": "Link out."
+    "plan": "Link out.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "Searching is free; viewing images costs credits. Scottish certificates name both parents, including the mother's maiden name.",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "british-newspaper-archive",
@@ -367,7 +447,14 @@
     "status_label": "external_only",
     "tier": "C",
     "review_status": "partly_checked",
-    "plan": "Link out, then ask about licensing."
+    "plan": "Link out, then ask about licensing.",
+    "countries": [
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "lwmdb",
@@ -391,7 +478,13 @@
     "status_label": "potential_integration",
     "tier": "B",
     "review_status": "page_read",
-    "plan": "Newspaper discovery by place and title."
+    "plan": "Newspaper discovery by place and title.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "newbury-weekly-news",
@@ -412,7 +505,13 @@
     "cost": "unknown",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "A valuable local partnership: contact the publisher."
+    "plan": "A valuable local partnership: contact the publisher.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "berkshire-record-office",
@@ -437,7 +536,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "partly_checked",
-    "plan": "Contact as a launch partner."
+    "plan": "Contact as a launch partner.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "west-berkshire-museum",
@@ -459,7 +564,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Contact as a launch partner."
+    "plan": "Contact as a launch partner.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "pub-wiki",
@@ -489,7 +600,13 @@
     "status_label": "checked_reference",
     "review_status": "page_read",
     "last_checked": "2026-11-05",
-    "plan": "Link and invite the owner as a contributor."
+    "plan": "Link and invite the owner as a contributor.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "closed-pubs",
@@ -515,7 +632,13 @@
     "status_label": "checked_reference",
     "review_status": "page_read",
     "last_checked": "2026-11-05",
-    "plan": "Link and invite as a contributor."
+    "plan": "Link and invite as a contributor.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "nicks-blog",
@@ -541,7 +664,13 @@
     "status_label": "checked_reference",
     "review_status": "page_read",
     "last_checked": "2026-11-05",
-    "plan": "Invite as an early historian."
+    "plan": "Invite as an early historian.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "historic-england-archive",
@@ -564,7 +693,13 @@
     "conditions": "Check image rights item by item.",
     "status_label": "external_only",
     "review_status": "partly_checked",
-    "plan": "Link; check image rights item by item."
+    "plan": "Link; check image rights item by item.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "nls-maps",
@@ -588,7 +723,13 @@
     "status_label": "external_only",
     "tier": "B/C",
     "review_status": "not_checked",
-    "plan": "Priority check for time-map layers."
+    "plan": "Priority check for time-map layers.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "Place-resolution/context evidence. Use to locate farms, streets, parishes and boundary changes; cite map series, sheet, edition/date and coordinates, not just the viewer URL. Search words: OS six-inch, OS 25-inch, sheet, edition, surveyed, published, parish boundary, county boundary, farm, croft, township, estate map, gazetteer, GB1900, side-by-side.",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "heritage-gateway",
@@ -610,7 +751,13 @@
     "status_label": "external_only",
     "tier": "B",
     "review_status": "not_checked",
-    "plan": "Directory."
+    "plan": "Directory.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "wikimedia-commons",
@@ -634,7 +781,13 @@
     "status_label": "potential_integration",
     "tier": "A/B",
     "review_status": "not_checked",
-    "plan": "Photo connector showing each file's licence."
+    "plan": "Photo connector showing each file's licence.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "internet-archive",
@@ -655,13 +808,21 @@
       "directories",
       "film"
     ],
-    "access_type": "external_only",
+    "access_type": "live_api",
     "cost": "free",
-    "conditions": "Item-level rights.",
-    "status_label": "potential_integration",
+    "conditions": "Public search API; automated tools must identify themselves and respect rate limits. Catalogue details shown; each item carries its own rights.",
+    "status_label": "confirmed_live_api",
     "tier": "B",
-    "review_status": "not_checked",
-    "plan": "Connector respecting item-level rights."
+    "review_status": "page_read",
+    "plan": "Connected as Internet Archive books and texts (live), plus a full-text search link.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "Search the catalogue here, or use the search link to search inside the books' text. Old print is read imperfectly: also try a short, unusual part of a name or place.",
+    "search_url": "https://archive.org/search?query={q}&sin=TXT",
+    "origin": "",
+    "storage_policy": "metadata_only",
+    "last_checked": "2026-12-14"
   },
   {
     "key": "british-history-online",
@@ -684,7 +845,14 @@
     "status_label": "external_only",
     "tier": "B",
     "review_status": "not_checked",
-    "plan": "Directory; assess permissions."
+    "plan": "Directory; assess permissions.",
+    "countries": [
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "cwgc",
@@ -707,7 +875,15 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Directory, then check data access."
+    "plan": "Directory, then check data access.",
+    "countries": [
+      "*",
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "Records often name parents or a widow and their address.",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "lives-of-the-first-world-war",
@@ -730,7 +906,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Directory and possible links."
+    "plan": "Directory and possible links.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "iwm-collections",
@@ -754,7 +936,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Catalogue and permissions."
+    "plan": "Catalogue and permissions.",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "a-street-near-you",
@@ -777,7 +965,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Design reference and possible partner."
+    "plan": "Design reference and possible partner.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "old-bailey-online",
@@ -800,7 +994,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Later specialist connector."
+    "plan": "Later specialist connector.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "archives-hub",
@@ -822,7 +1022,13 @@
     "status_label": "external_only",
     "tier": "B",
     "review_status": "not_checked",
-    "plan": "Evaluate interfaces."
+    "plan": "Evaluate interfaces.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "historic-hansard",
@@ -844,7 +1050,13 @@
     "cost": "free",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Later."
+    "plan": "Later.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "bfi",
@@ -864,7 +1076,13 @@
     "cost": "mixed",
     "status_label": "external_only",
     "review_status": "not_checked",
-    "plan": "Outbound links only."
+    "plan": "Outbound links only.",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "ordnance-survey-opendata",
@@ -891,7 +1109,13 @@
     "storage_policy": "full_copy",
     "licence": "Open Government Licence",
     "conditions": "OS Names API: free for any purpose; needs an OS Data Hub key. Attribution: Contains OS data © Crown copyright and database right.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "trove",
@@ -920,7 +1144,13 @@
     "tier": "B",
     "review_status": "partly_checked",
     "plan": "Live newspaper connector built (WP6); switched on when TROVE_API_KEY is set, after NLA permission for commercial use.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "AU"
+    ],
+    "how_to_search": "Most digitised newspapers end in 1954; exceptions include The Canberra Times through 1995. Search in quotes by state and decade; correct OCR text to help others.",
+    "search_url": "https://trove.nla.gov.au/search/category/newspapers?keyword={q}",
+    "origin": ""
   },
   {
     "key": "digitalnz",
@@ -949,7 +1179,13 @@
     "tier": "B",
     "review_status": "page_read",
     "plan": "Live connector built (WP6); switched on when DIGITALNZ_API_KEY is set.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "NZ"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "dpla",
@@ -978,7 +1214,13 @@
     "tier": "B",
     "review_status": "partly_checked",
     "plan": "Live connector built (WP6) from the documented API; switched on when DPLA_API_KEY is set. API terms page couldn't be read automatically: confirm before launch.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "US"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "geograph",
@@ -1005,7 +1247,14 @@
     "tier": "A",
     "review_status": "page_read",
     "plan": "Live photo connector built (WP6); switched on when GEOGRAPH_API_KEY is set.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "historic-england-nhle",
@@ -1034,7 +1283,13 @@
     "tier": "A",
     "review_status": "page_read",
     "plan": "Live connector for listed buildings (WP6). Other layers (scheduled monuments, parks, battlefields, conservation areas, Heritage at Risk) and a time-map layer can follow.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "the-gazette",
@@ -1066,7 +1321,13 @@
     "tier": "A",
     "review_status": "page_read",
     "plan": "Live connector (WP6), limited to notices at least 100 years old so living people stay out (ADR-035).",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "https://www.thegazette.co.uk/all-notices/notice?text={q}",
+    "origin": ""
   },
   {
     "key": "geonames",
@@ -1092,7 +1353,13 @@
     "tier": "B",
     "review_status": "page_read",
     "plan": "Live connector built (WP6); switched on when GEONAMES_USERNAME is set.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "met-museum",
@@ -1122,7 +1389,13 @@
     "tier": "B",
     "review_status": "page_read",
     "plan": "Live connector (WP6) for context: what objects of a period looked like.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "art-institute-chicago",
@@ -1151,7 +1424,13 @@
     "tier": "C",
     "review_status": "page_read",
     "plan": "Live connector (WP6) for context.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "openalex",
@@ -1180,7 +1459,13 @@
     "tier": "B",
     "review_status": "page_read",
     "plan": "Live connector (WP6); set OPENALEX_API_KEY for production.",
-    "last_checked": "2026-11-07"
+    "last_checked": "2026-11-07",
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "ni-historic-buildings",
@@ -1210,7 +1495,14 @@
     "tier": "A",
     "review_status": "page_read",
     "plan": "Imported with import_ni_listed_buildings and shown on the time map with the other UK lists (ADR-046).",
-    "last_checked": "2026-11-10"
+    "last_checked": "2026-11-10",
+    "countries": [
+      "GB",
+      "IE"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "yale-center-british-art",
@@ -1238,7 +1530,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Culture items for the Life Report (WP14). First art source to connect.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "cleveland-museum-art",
@@ -1266,7 +1564,13 @@
     "tier": "C",
     "review_status": "partly_checked",
     "plan": "Culture items for the Life Report (WP14). First art source to connect.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "getty-open-content",
@@ -1297,7 +1601,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Culture items for the Life Report (WP14). First art source to connect.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "british-library-flickr",
@@ -1326,7 +1636,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Illustrations for the Life Report once tagged (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "national-gallery-london",
@@ -1354,7 +1670,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Data only; link out for images.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "tate-collection",
@@ -1382,7 +1704,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Data only; link out for images.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "moma-collection",
@@ -1409,7 +1737,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Low priority: mostly 20th century.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "art-uk",
@@ -1438,7 +1772,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; ask about a partnership for local artworks.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "government-art-collection",
@@ -1465,7 +1805,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "ashmolean",
@@ -1494,7 +1840,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; check terms.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "british-museum",
@@ -1524,7 +1876,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; check terms.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "national-galleries-scotland",
@@ -1553,7 +1911,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; check terms.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "london-picture-archive",
@@ -1582,7 +1946,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; check terms.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "nga-us-open-access",
@@ -1609,7 +1979,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Later art source.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "digital-bodleian",
@@ -1641,7 +2017,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; IIIF viewing later.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "iconclass",
@@ -1669,7 +2051,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Subject tagging for culture items, linked to HISCO job codes (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "wikisource",
@@ -1697,7 +2085,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Public domain passages for the Life Report.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "standard-ebooks",
@@ -1724,7 +2118,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Clean public domain texts.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "poetry-archive",
@@ -1753,7 +2153,14 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*",
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "poetry-foundation",
@@ -1780,7 +2187,14 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*",
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "oed",
@@ -1808,7 +2222,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; licence later for Explain this record.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "hardys-wessex",
@@ -1836,7 +2256,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Seed for FictionalPlace links (WP14) once checked.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "literary-atlas-wales",
@@ -1864,7 +2290,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Design reference for literary maps.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "vwml",
@@ -1894,7 +2326,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Ask for permission to link and quote (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "roud-folk-song-index",
@@ -1922,7 +2360,14 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Via the VWML.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*",
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "traditional-ballad-index",
@@ -1950,7 +2395,14 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*",
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "bodleian-broadside-ballads",
@@ -1979,7 +2431,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Ask for permission (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "english-broadside-ballad-archive",
@@ -2008,7 +2466,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "child-ballads",
@@ -2036,7 +2500,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Public domain ballad texts (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "halliwell-nursery-rhymes",
@@ -2064,7 +2534,13 @@
     "tier": "C",
     "review_status": "partly_checked",
     "plan": "Public domain rhymes for the Life Report (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "halliwell-popular-rhymes",
@@ -2093,7 +2569,13 @@
     "tier": "C",
     "review_status": "partly_checked",
     "plan": "Public domain rhymes and tales (WP14).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "oxfordshire-folklore-notes",
@@ -2120,7 +2602,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "folklore-county-surveys",
@@ -2147,7 +2635,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Reference for which counties have surveys.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "folklore-society",
@@ -2174,7 +2668,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Possible partner for checked folklore explanations.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "efdss",
@@ -2203,7 +2703,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "With the VWML.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "tobar-an-dualchais",
@@ -2233,7 +2739,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; ask about a partnership.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "itma",
@@ -2262,7 +2774,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; ask about a partnership.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "IE"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "bfi-storytrails",
@@ -2290,7 +2808,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out from places.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "cambridge-alumni",
@@ -2318,7 +2842,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Where to look: university education.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "get-information-schools",
@@ -2345,7 +2875,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Historic school identifiers for education records.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "hesa",
@@ -2373,7 +2909,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Context only.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "our-world-in-data",
@@ -2401,7 +2943,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Life and times context, labelled as population figures (WP12).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "gapminder",
@@ -2429,7 +2977,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Life and times context (WP12).",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "british-library-sounds",
@@ -2458,7 +3012,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "GB"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "fitzwilliam-museum",
@@ -2487,7 +3047,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Link out; check terms.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "chronicling-america",
@@ -2514,7 +3080,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "US newspapers for emigrant families.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "US"
+    ],
+    "how_to_search": "Obituaries and local news name relatives and places of origin.",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "crossref",
@@ -2541,7 +3113,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Research papers as context, alongside OpenAlex.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "arxiv",
@@ -2568,7 +3146,13 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Low priority.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "",
+    "search_url": "",
+    "origin": ""
   },
   {
     "key": "pubmed",
@@ -2596,6 +3180,12 @@
     "tier": "C",
     "review_status": "not_checked",
     "plan": "Context for historical causes of death; never a claim about a person.",
-    "last_checked": null
+    "last_checked": null,
+    "countries": [
+      "*"
+    ],
+    "how_to_search": "Disambiguate authors by dates, institution and coauthors. A namesake publication does not establish kinship.",
+    "search_url": "https://pubmed.ncbi.nlm.nih.gov/?term={q}",
+    "origin": ""
   }
 ]

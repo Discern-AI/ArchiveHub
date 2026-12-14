@@ -44,15 +44,26 @@ def visible_assertions(user) -> QuerySet[Assertion]:
     return Assertion.objects.filter(Q(project__isnull=True) | Q(project__in=visible_projects(user)))
 
 
-def search_sources(query: str, record_type: str | None = None, limit: int = 8) -> list[Source]:
+def search_sources(
+    query: str, record_type: str | None = None, limit: int = 8, place: str = ""
+) -> list[Source]:
+    """Sources matching the words; with a place, only those covering its countries or the
+    world. Sources for the place's own countries come first."""
+    from .countries import WORLDWIDE, countries_in
+
     q = terms(query + " " + (record_type or ""))
+    wanted = set(countries_in(place)) if place else set()
     scored = []
     for s in Source.objects.all():
+        codes = set(s.countries or [])
+        if wanted and not (codes & wanted or WORLDWIDE in codes):
+            continue
         fields = [s.name, s.holder, s.description, s.coverage_area, s.kind, s.plan]
+        fields += [s.how_to_search]
         fields += [" ".join(s.record_types), " ".join(s.tags)]
         n = score(fields, q)
         if n and n >= min_score(q):
-            scored.append((n, s))
+            scored.append((n + (2 if codes & wanted else 0), s))
     scored.sort(key=lambda pair: (-pair[0], pair[1].name))
     return [s for _, s in scored[:limit]]
 

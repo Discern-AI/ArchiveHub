@@ -126,6 +126,34 @@ describe("Where to look next", () => {
               ],
             },
           ],
+          search: {
+            countries: [{ code: "GB", name: "United Kingdom" }],
+            note: "Sites for United Kingdom and worldwide.",
+            links: [
+              {
+                key: "familysearch",
+                name: "FamilySearch",
+                url: "https://www.familysearch.org/search/record/results?q.surname=Sample",
+                searches: true,
+                what: "Records worldwide.",
+                how: "Open the image of every hit.",
+                covers: "Worldwide",
+                cost: "Free",
+                checked: true,
+              },
+            ],
+            archives: Array.from({ length: 9 }, (_, i) => ({
+              key: `a${i}`,
+              name: `County archive ${i}`,
+              url: `https://archive${i}.example.org/`,
+              searches: false,
+              what: `Holds parish registers ${i}.`,
+              how: "",
+              covers: "United Kingdom",
+              cost: "Unknown",
+              checked: i > 0,
+            })),
+          },
         }),
     });
     renderAt("/projects/p1/people/a?view=facts");
@@ -136,6 +164,19 @@ describe("Where to look next", () => {
     ).toHaveAttribute("href", "https://www.gro.gov.uk/gro/content/certificates/faq.asp");
     expect(within(panel).getByText(/about £3/)).toBeInTheDocument();
     expect(within(panel).getAllByText(/A lead: not yet checked/)).toHaveLength(1);
+    // Search links for the countries in the person's places, then more archives there.
+    expect(within(panel).getByRole("link", { name: /Search FamilySearch/ })).toHaveAttribute(
+      "href",
+      "https://www.familysearch.org/search/record/results?q.surname=Sample",
+    );
+    expect(within(panel).getByText("Open the image of every hit.")).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("heading", { name: "More archives for United Kingdom" }),
+    ).toBeInTheDocument();
+    expect(within(panel).getAllByRole("link", { name: /County archive/ })).toHaveLength(8);
+    expect(within(panel).getAllByText(/haven't checked this site yet/)).toHaveLength(1);
+    await userEvent.click(within(panel).getByRole("button", { name: "Show all 9" }));
+    expect(within(panel).getAllByRole("link", { name: /County archive/ })).toHaveLength(9);
   });
 });
 

@@ -358,3 +358,15 @@ The owner asked (10 Dec 2026) to write once and post across their social media i
 - **Pictures** go as a new copy made from the original (at most 2,000 pixels and under 1 MB), with no camera or location data, up to 4, with captions as alt text. Videos aren't uploaded; the post links to the homepage, where they play.
 - **Requests out are guarded.** People type their own Mastodon server, so requests go only to https addresses whose names resolve to public addresses, with no redirects followed. A retry can't post twice: Mastodon gets an idempotency key, and a second post to the same account needs "Post again".
 - **Communities.** A post can also be shared to an ArchiveHub community, as a link post under the community's rules (ADR-055).
+
+## ADR-057 — A world source catalogue from other projects, search links that send nothing, and three free live sources
+
+**Status:** Accepted (2026-12-14)
+
+The owner asked (14 Dec 2026) to take what's useful from 13 open-source genealogy projects (WP16 stage 1).
+- **Other projects' catalogues, credited and marked.** The source directory takes about 350 entries from the genealogy-mcp catalogue and the genealogy-research tables, both MIT: their notices are kept beside the data, and `convert_source_catalogues` rebuilds it from the projects' own files (read, never run). Where an entry is a site we already list, it only adds countries, a search link or search advice; our own checks are never overwritten. New entries are links out marked "not checked" until someone reads that site's terms. Nothing is taken from the GPL or AGPL projects.
+- **Countries, not towns.** Every entry lists the countries it covers ("*" for worldwide, first when it's the main coverage). A place's country comes from its own words: the last part names the country and earlier parts narrow it ("Georgia, USA" is the state; "Galicia, Austria-Hungary" is Poland or Ukraine today). A town on its own gives no country; we say so instead of guessing.
+- **Search links send nothing.** For a person who has died, a site's own search address is filled in with their name, years and place. Nothing goes to that site until the person opens the link, so it's safe for any site, including ones we can't connect. Only links we've seen work are filled in. Only sources that can name a person are offered, the person's own UK nation first; songs, art and research papers stay in the directory.
+- **Three free sources searched live.** Open Archives (records at least 100 years old, so living people stay out, as with The Gazette, ADR-035), WikiTree (public profiles of people who have died; a shared tree is a lead, never proof) and Internet Archive books and texts (catalogue details). Each follows its published API terms: limits, and naming ourselves (WikiTree's appId, a descriptive User-Agent).
+- **Not connected.** The Library of Congress newspaper search and Gallica answered with bot checks, so they stay as links (no scraping against terms). FamilySearch's own search isn't used behind its back: its API needs a registered app, which is an owner decision (WP16 stage 7).
+

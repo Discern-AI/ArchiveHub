@@ -17,9 +17,11 @@
 | **Partner** | Best reached by agreement with the holder |
 | **Not allowed** | Terms or access rule it out for now |
 
-Last full review: 7 Nov 2026.
+Last full review: 7 Nov 2026. World catalogue added 14 Dec 2026.
 
 ---
+
+**The world catalogue (WP16, 14 Dec 2026).** 351 more archives, databases and services worldwide are in the source directory, converted from two MIT-licensed catalogues (genealogy-mcp and genealogy-research; notices in `services/api/history/data/THIRD_PARTY.md`). They're links out, marked "not checked" until someone reads each site's terms, and they aren't listed row by row here. 15 of them take a search in their web address, which "Where to look next" fills in with a person's name (ADR-057).
 
 ## 1. Connected now (no key needed)
 
@@ -28,6 +30,9 @@ Last full review: 7 Nov 2026.
 | ArchiveHub checked records | Hand-checked Cheap Street facts with links | Hosted (our own wording) | Our facts and a link | 2026-11-05 | ADR-018 |
 | Old map names (OS six-inch, c.1900) | Map labels across Great Britain, with locations (the West Berkshire pilot was 15,188) | Hosted, from the GB1900 raw dump (CC0) | Full copy | 2026-11-10 | Must not be called "GB1900" (ADR-021) |
 | [Wikidata](https://www.wikidata.org/) | People, places, organisations | Live API | Full copy (CC0) | 2026-11-05 | Context, not proof |
+| [Open Archives](https://www.openarchieven.nl/) (openarchieven.nl) | Births, marriages, deaths, baptisms, burials, population registers and more from 200+ archives, mostly Dutch and Belgian | Live API | Link and label (per dataset: mostly CC0, some CC BY-SA) | 2026-12-14 | Free, 4 requests a second, descriptive User-Agent. Records at least 100 years old only (ADR-057) |
+| [WikiTree](https://www.wikitree.com/) | One shared family tree written by volunteers | Live API (public profiles, read-only, with our appId) | Link and label | 2026-12-14 | People who have died only. A lead to records, never proof (ADR-057) |
+| [Internet Archive](https://archive.org/) books and texts | Digitised books, trade directories, parish and regimental histories | Live advanced search API (catalogue details) | Metadata only (each item has its own rights) | 2026-12-14 | Their automated-access guidance followed: identify ourselves, respect limits. Full-text search is a link (ADR-057) |
 | [National Heritage List for England](https://historicengland.org.uk/listing/the-list/) (Historic England) | Every listed building in England: grade, listing date, exact location (146 in central Newbury) | Live ArcGIS service | Full copy (OGL) | 2026-11-07 | Add a town to search near it. Listing date isn't build date (ADR-035) |
 | [Historic Environment Scotland](https://portal.historicenvironment.scot/) listed buildings | Every listed building in Scotland: category, date designated, location | Live ArcGIS MapServer | Shown live (OGL) | 2026-11-10 | Time map layer, with the HES credit. The service doesn't page, so results are cut at the map's limit (ADR-043) |
 | [Cadw](https://cadw.gov.wales/) listed buildings (via DataMapWales) | Every listed building in Wales: grade, date designated, location, report link | Live WFS | Shown live (OGL) | 2026-11-10 | Time map layer, with the Cadw credit (ADR-043) |
@@ -79,7 +84,6 @@ All switch on from `services/api/.env`. Setup steps in [CONNECTORS.md](CONNECTOR
 | Source | What it gives | Why it's useful | Terms and notes |
 |---|---|---|---|
 | [Wikimedia Commons](https://commons.wikimedia.org/) | Photos and scans, each with its own licence, often located and dated | Pictures of places and people on the map | Per-file licences; API terms not yet checked |
-| [Internet Archive](https://archive.org/) | Books, directories, local histories, some newspapers | Trade directories (Kelly's etc.) are key evidence for addresses and licensees | Item-level rights; use the HTTP API (their Python library is AGPL) |
 | [Library of Congress](https://www.loc.gov/apis/) | Photos, maps, manuscripts, US newspapers 1770–1963, with IIIF | Emigrant relatives; images | **Blocked our server** with a bot challenge (7 Nov 2026). Ask LoC, or test from the production server |
 | [Archives Hub](https://archiveshub.jisc.ac.uk/) | UK university and specialist archive catalogues | Collections TNA may not cover | Interface and terms not checked |
 | [Archaeology Data Service](https://archaeologydataservice.ac.uk/) | Excavation archives, reports, spatial data | Archaeology near a place | No general search API yet, only SPARQL; collections vary |
@@ -365,7 +369,7 @@ These answer "what was it like?" in the words of people at the time. Rules: a fe
 | [Wayback Machine](https://archive.org/help/wayback_api.php) | Old versions of websites | Candidate | Open availability API; useful for moving historians' old sites (WP7) |
 | [Open Library](https://openlibrary.org/developers/api) | Book editions and authors | Partner (checked) | API "not intended for high-traffic commercial infrastructure": ask openlibrary@archive.org; monthly dumps exist |
 | [Google Books API](https://developers.google.com/books) | Book search, some previews | Candidate | Key optional; terms to check |
-| [Gallica](https://gallica.bnf.fr/) (France) | French newspapers and books | Candidate | Non-commercial reuse free; commercial reuse licensed |
+| [Gallica](https://gallica.bnf.fr/) (France) | French newspapers and books | Link out | Non-commercial reuse free; commercial reuse licensed. Answered our server with a bot check (14 Dec 2026), so a link only |
 | Oxford DNB, Oxford English Dictionary | Biographies, historical word meanings | Link out | Subscription |
 | Google Books Ngram Viewer | How often words were printed, by year | Link out | |
 | [BBC Programme Index](https://genome.ch.bbc.co.uk/) | Every BBC radio and TV listing since 1923 | Link out | No API |

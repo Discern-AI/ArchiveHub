@@ -14,6 +14,25 @@ interface Route {
   checked: boolean;
 }
 
+interface Site {
+  key: string;
+  name: string;
+  url: string;
+  searches: boolean;
+  what: string;
+  how: string;
+  covers: string;
+  cost: string;
+  checked: boolean;
+}
+
+interface Search {
+  countries: { code: string; name: string }[];
+  links: Site[];
+  archives: Site[];
+  note: string;
+}
+
 interface Step {
   event: string;
   year: string;
@@ -33,7 +52,7 @@ export function WhereToLook({ projectId, personId }: { projectId: string; person
   const guide = useQuery({
     queryKey: ["where-to-look", projectId, personId],
     queryFn: () =>
-      request<{ steps: Step[]; note: string }>(
+      request<{ steps: Step[]; note: string; search?: Search }>(
         "GET",
         `/api/v1/projects/${projectId}/people/${personId}/where-to-look`,
       ),
@@ -97,8 +116,77 @@ export function WhereToLook({ projectId, personId }: { projectId: string; person
               </li>
             ))}
           </ol>
+          {d.search && <SearchSites search={d.search} />}
         </>
       )}
     </section>
+  );
+}
+
+function SiteItem({ site }: { site: Site }) {
+  return (
+    <li>
+      <a href={site.url} target="_blank" rel="noreferrer">
+        {site.searches ? `Search ${site.name}` : site.name} ↗
+      </a>{" "}
+      <span className="text-muted">
+        · {site.covers}
+        {site.cost !== "Unknown" && ` · ${site.cost}`}
+      </span>
+      {site.what && !site.searches && <span className="block">{site.what}</span>}
+      {site.how && (
+        <details className="text-muted">
+          <summary className="cursor-pointer">How to search it</summary>
+          {site.how}
+        </details>
+      )}
+      {!site.checked && (
+        <span className="block text-xs text-warning">
+          From another project&apos;s catalogue: we haven&apos;t checked this site yet.
+        </span>
+      )}
+    </li>
+  );
+}
+
+const SHOWN = 8;
+
+function SearchSites({ search }: { search: Search }) {
+  const [all, setAll] = useState(false);
+  const archives = all ? search.archives : search.archives.slice(0, SHOWN);
+  const where = search.countries.map((c) => c.name).join(", ");
+  return (
+    <>
+      <h3 className="m-0 mt-2 text-base font-semibold">Search these sites</h3>
+      <p className="m-0 text-sm text-muted">{search.note}</p>
+      {search.links.length === 0 ? (
+        <p className="m-0 text-sm">No site here takes a search in its address.</p>
+      ) : (
+        <ul className="m-0 flex flex-col gap-1 pl-4 text-sm">
+          {search.links.map((s) => (
+            <SiteItem key={s.key} site={s} />
+          ))}
+        </ul>
+      )}
+      {search.archives.length > 0 && (
+        <>
+          <h3 className="m-0 mt-2 text-base font-semibold">More archives for {where}</h3>
+          <ul className="m-0 flex flex-col gap-1 pl-4 text-sm">
+            {archives.map((s) => (
+              <SiteItem key={s.key} site={s} />
+            ))}
+          </ul>
+          {search.archives.length > SHOWN && (
+            <button
+              type="button"
+              onClick={() => setAll(!all)}
+              className="min-h-11 cursor-pointer self-start rounded-lg border border-control bg-surface px-3 text-sm font-medium"
+            >
+              {all ? "Show fewer" : `Show all ${search.archives.length}`}
+            </button>
+          )}
+        </>
+      )}
+    </>
   );
 }

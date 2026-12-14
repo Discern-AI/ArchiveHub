@@ -90,7 +90,10 @@ def test_historic_states_give_todays_countries():
 
 def test_fill_drops_empty_parameters_and_encodes():
     t = "https://example.org/s?first={given}&last={surname}&from={year_from}&to={year_to}"
-    assert fill(t, Who("Mary Ann", "O'Brien")) == "https://example.org/s?first=Mary%20Ann&last=O%27Brien"
+    assert (
+        fill(t, Who("Mary Ann", "O'Brien"))
+        == "https://example.org/s?first=Mary%20Ann&last=O%27Brien"
+    )
     assert fill(t, Who("", "Smith", 1850, 1854)).endswith("last=Smith&from=1850&to=1854")
     assert fill(t, Who("John", "")) is None  # no surname, no search
     assert fill("https://example.org/?q={q}&x={evil}", Who("a", "b")) is None
@@ -146,10 +149,19 @@ def test_where_to_look_gives_search_links(alice, alice_client):
 
     def make(name, status):
         p = Person.objects.create(project=project, name=name, living_status=status)
-        for predicate, value, year in (("birth date", "1890", 1890),
-                                       ("birth place", "Newbury, Berkshire, England", None)):
-            Assertion.objects.create(subject_type=ct, subject_id=p.id, predicate=predicate,
-                                     value=value, year_from=year, year_to=year, project=project)
+        for predicate, value, year in (
+            ("birth date", "1890", 1890),
+            ("birth place", "Newbury, Berkshire, England", None),
+        ):
+            Assertion.objects.create(
+                subject_type=ct,
+                subject_id=p.id,
+                predicate=predicate,
+                value=value,
+                year_from=year,
+                year_to=year,
+                project=project,
+            )
         return p  # fmt: skip
 
     dead = make("Arthur Example", LivingStatus.DECEASED)
@@ -271,7 +283,10 @@ def test_internet_archive_texts(monkeypatch):
     calls = _fake(monkeypatch, body)
     page = InternetArchiveTextsConnector().search('Kelly "Berkshire" (1883)')
     r = page.records[0]
-    assert r.url == "https://archive.org/details/kellysdirectoryo00kell" and r.date_text == "1883-01-01"
+    assert (
+        r.url == "https://archive.org/details/kellysdirectoryo00kell"
+        and r.date_text == "1883-01-01"
+    )
     assert calls[0][1]["q"] == "(Kelly  Berkshire   1883 ) AND mediatype:texts"
     assert calls[0][1]["fl[]"][0] == "identifier"
 

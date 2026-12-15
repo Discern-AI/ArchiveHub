@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../lib/api";
+import { DatesAndNames } from "./DatesAndNames";
 import { explainApi, type Explained, type Src } from "../../lib/explain";
 
 function Sources({ items }: { items: Src[] }) {
@@ -288,6 +289,7 @@ export function ExplainPage() {
         </p>
       </div>
       <ExplainRecord />
+      <DatesAndNames />
     </div>
   );
 }

@@ -288,15 +288,15 @@ def _ocr(f: FileAsset) -> dict:
 
 def _handwriting(f: FileAsset) -> dict:
     from .htr import transcribe
+    from .unread import counts, note
 
     text, model = transcribe(f, _read_bytes(f))
     Derivative.objects.create(
-        file=f, kind="text", method="ai_handwriting", engine=model, text=text,
-        note="AI transcription. Uncertain words are marked [?]. Check it against the original.",
+        file=f, kind="text", method="ai_handwriting", engine=model, text=text, note=note(text),
     )  # fmt: skip
     f.status, f.status_detail = FileStatus.INDEXED, ""
     f.save()
-    return {"characters": len(text), "model": model}
+    return {"characters": len(text), "model": model, **counts(text)}
 
 
 def confirm(job: ProcessingJob, user) -> None:

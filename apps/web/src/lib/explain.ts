@@ -7,7 +7,7 @@ export interface Src {
 }
 
 export interface Explained {
-  says: { text: string; year: number | null; place: string };
+  says: { text: string; year: number | null; place: string; gaps?: string };
   words: {
     term: string;
     found: string;

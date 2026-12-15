@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { archiveApi, type ArchiveFileDetail, type Job } from "../../lib/api";
+import { Transcription } from "../../components/Transcription";
 
 const METHOD: Record<string, string> = {
   plain_text: "Text as uploaded",
@@ -180,7 +181,7 @@ export function FileDetail({
               <h3 className="m-0 text-base font-semibold">{METHOD[t.method] ?? t.method}</h3>
               {t.note && <p className="m-0 text-[13px] font-medium text-warning">{t.note}</p>}
               <pre className="m-0 max-h-80 overflow-auto rounded-lg bg-tint p-3 text-sm whitespace-pre-wrap">
-                {t.text}
+                <Transcription text={t.text} />
               </pre>
             </section>
           ))}

@@ -9,6 +9,7 @@ import { Link } from "react-router";
 import { ApiError } from "../../lib/api";
 import { DatesAndNames } from "./DatesAndNames";
 import { explainApi, type Explained, type Src } from "../../lib/explain";
+import { Transcription } from "../../components/Transcription";
 
 function Sources({ items }: { items: Src[] }) {
   if (!items.length) return null;
@@ -57,8 +58,9 @@ export function ExplainResult({ r }: { r: Explained }) {
       {r.sensitive_note && <p className="m-0 rounded-lg bg-tint p-3 text-sm">{r.sensitive_note}</p>}
       <Layer n={1} title="What it says">
         <blockquote className="m-0 border-l-4 border-line pl-3 whitespace-pre-wrap">
-          {r.says.text}
+          <Transcription text={r.says.text} />
         </blockquote>
+        {r.says.gaps && <p className="m-0 text-sm font-medium text-warning">{r.says.gaps}</p>}
         <span className="text-sm text-muted">
           {[r.says.year && `Dated ${r.says.year}`, r.says.place].filter(Boolean).join(" · ") ||
             "Add the year and place for a better explanation."}

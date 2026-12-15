@@ -52,6 +52,22 @@ def _period_note(entry: dict[str, Any], year: int | None) -> tuple[bool, str]:
     return True, ""
 
 
+def _gaps(text: str) -> str:
+    """Say what couldn't be read, so nobody reads a gap as part of the record."""
+    from archive.unread import counts
+
+    c = counts(text)
+    if not (c["unread"] or c["unsure"]):
+        return ""
+    parts = []
+    if c["unread"]:
+        parts.append(f"{c['unread']} marked [unread] couldn't be read")
+    if c["unsure"]:
+        guess = "is a best guess" if c["unsure"] == 1 else "are best guesses"
+        parts.append(f"{c['unsure']} marked [?] {guess}")
+    return f"Words {' and '.join(parts)}. Nothing here fills them in: check the original."
+
+
 def explain_record(text: str, year: int | None = None, place: str = "") -> dict[str, Any]:
     text = text.strip()
     words, may_mean, more = [], [], []
@@ -103,7 +119,7 @@ def explain_record(text: str, year: int | None = None, place: str = "") -> dict[
         more.append({"text": f"For {place.strip()}, start with {office}. Ask what survives for "
                      "the records above, for the years you need.", "sources": []})  # fmt: skip
     return {
-        "says": {"text": text, "year": year, "place": place.strip()},
+        "says": {"text": text, "year": year, "place": place.strip(), "gaps": _gaps(text)},
         "words": words,
         "may_mean": may_mean,
         "may_mean_label": "Careful readings of what records like this usually show. They "

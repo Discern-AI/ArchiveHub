@@ -68,5 +68,11 @@ def test_handwriting_reading_is_tidied_and_counted(alice, alice_client, monkeypa
 def test_explain_says_what_couldnt_be_read():
     r = explain_record("Mary [unread], pauper, aged 4[?]", 1840)
     assert r["says"]["text"] == "Mary [unread], pauper, aged 4[?]"  # unchanged
-    assert r["says"]["gaps"].startswith("Words 1 marked [unread] couldn't be read and 1 marked")
+    assert r["says"]["gaps"] == (
+        "1 word marked [unread] couldn't be read, and 1 marked [?] is a best guess. "
+        "Nothing here fills them in: check the original."
+    )
+    assert explain_record("Ann Example [?] and Example [?]")["says"]["gaps"].startswith(
+        "2 words marked [?] are best guesses."
+    )
     assert explain_record("Mary Example, pauper", 1840)["says"]["gaps"] == ""

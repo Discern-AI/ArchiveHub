@@ -57,15 +57,18 @@ def _gaps(text: str) -> str:
     from archive.unread import counts
 
     c = counts(text)
-    if not (c["unread"] or c["unsure"]):
-        return ""
     parts = []
     if c["unread"]:
-        parts.append(f"{c['unread']} marked [unread] couldn't be read")
+        n = c["unread"]
+        parts.append(f"{n} {'word' if n == 1 else 'words'} marked [unread] couldn't be read")
     if c["unsure"]:
-        guess = "is a best guess" if c["unsure"] == 1 else "are best guesses"
-        parts.append(f"{c['unsure']} marked [?] {guess}")
-    return f"Words {' and '.join(parts)}. Nothing here fills them in: check the original."
+        n = c["unsure"]
+        verb = "is a best guess" if n == 1 else "are best guesses"
+        noun = "" if parts else (" word" if n == 1 else " words")
+        parts.append(f"{n}{noun} marked [?] {verb}")
+    if not parts:
+        return ""
+    return f"{', and '.join(parts)}. Nothing here fills them in: check the original."
 
 
 def explain_record(text: str, year: int | None = None, place: str = "") -> dict[str, Any]:

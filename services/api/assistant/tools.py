@@ -168,6 +168,11 @@ class NameVariantsInput(_Input):
     name: str = Field(min_length=1, max_length=200)
 
 
+class PlaceThenInput(_Input):
+    place: str = Field(min_length=1, max_length=300)
+    year: int = Field(ge=1000, le=2100)
+
+
 class HowRelatedInput(_Input):
     person_a: str = Field(min_length=1, max_length=200)
     person_b: str = Field(min_length=1, max_length=200)
@@ -443,6 +448,17 @@ TOOL_SPECS.append(
 )
 TOOL_SPECS.append(
     (
+        "place_then",
+        "How a place was named and governed in a given year: the country, the province or "
+        "county, the language records were kept in, how a record of the time would name it, "
+        "and what it is today, with the treaty or Act behind each change (Lemberg, Galicia, "
+        "Austria in 1890; Abingdon, Berkshire before 1974). Says so when it has nothing "
+        "for a place.",
+        PlaceThenInput,
+    )
+)
+TOOL_SPECS.append(
+    (
         "name_variants",
         "Forms of a name to search for: what a Latin, pet-name or abbreviated first name "
         "stands for (Gulielmus, Polly, Jno), its other forms, surname spellings a clerk "
@@ -485,6 +501,7 @@ TOOL_LABELS = {
     "read_old_date": "Reading an old date",
     "birth_year_from_age": "Working out a birth year",
     "name_variants": "Finding forms of a name",
+    "place_then": "Looking up a place as it was",
     "how_related": "Working out a relationship",
 }
 
@@ -989,6 +1006,12 @@ class ToolKit:
             return birth_from_age(args.age, on=on, year=args.year, record=args.record)
         except ValueError as exc:
             return {"error": str(exc)}
+
+    def _place_then(self, args: PlaceThenInput) -> dict[str, Any]:
+        from history.places_then import place_then
+
+        self.log("Searched", f"“{args.place}” in {args.year}")
+        return place_then(args.place, args.year)
 
     def _name_variants(self, args: NameVariantsInput) -> dict[str, Any]:
         from history.names import variants

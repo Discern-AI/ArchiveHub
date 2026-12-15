@@ -12,6 +12,7 @@ from ninja.errors import HttpError
 
 from .names import variants
 from .olddates import birth_from_age, read_date
+from .places_then import place_then
 
 router = Router()
 
@@ -35,6 +36,15 @@ def born_from_age(
         return birth_from_age(age, on=on, year=year, record=record[:100])
     except ValueError as exc:
         raise HttpError(422, str(exc)) from exc
+
+
+@router.get("/place-then")
+def place_in_year(request: HttpRequest, place: str, year: int) -> dict[str, Any]:
+    if not place.strip():
+        raise HttpError(422, "Give a place.")
+    if not 1000 <= year <= 2100:
+        raise HttpError(422, "Give a year between 1000 and 2100.")
+    return place_then(place[:300], year)
 
 
 @router.get("/name-variants")

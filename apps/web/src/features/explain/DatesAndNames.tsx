@@ -72,11 +72,34 @@ function DateReading({ r }: { r: Reading }) {
   );
 }
 
+interface PlacePeriod {
+  from: number;
+  to: number | null;
+  state: string;
+  unit: string;
+  called: string;
+  languages: string;
+}
+
+interface PlaceResult {
+  found: boolean;
+  summary: string;
+  region?: string;
+  today?: string;
+  basis?: string;
+  note?: string;
+  search_today?: string;
+  then: PlacePeriod[];
+  timeline: PlacePeriod[];
+}
+
 export function DatesAndNames() {
   const [date, setDate] = useState({ text: "", place: "" });
   const [dates, setDates] = useState<DateResult | null>(null);
   const [age, setAge] = useState({ age: "", year: "", record: "" });
   const [born, setBorn] = useState<BornResult | null>(null);
+  const [where, setWhere] = useState({ place: "", year: "" });
+  const [placeThen, setPlaceThen] = useState<PlaceResult | null>(null);
   const [name, setName] = useState("");
   const [names, setNames] = useState<NameResult | null>(null);
   const [error, setError] = useState<Record<string, string>>({});
@@ -98,10 +121,11 @@ export function DatesAndNames() {
     >
       <div>
         <h2 id="dates-names" className="m-0 text-xl font-semibold">
-          Old dates and names
+          Old dates, places and names
         </h2>
         <p className="m-0 mt-1 text-sm text-muted">
-          Worked out here, from the date or name as it&apos;s written. Nothing is sent anywhere.
+          Worked out here, from the date, place or name as it&apos;s written. Nothing is sent
+          anywhere.
         </p>
       </div>
 
@@ -212,6 +236,80 @@ export function DatesAndNames() {
               Born <strong>{born.born}</strong>
             </p>
             <Notes notes={born.notes} />
+          </div>
+        )}
+      </form>
+
+      <form
+        onSubmit={run("place", async () =>
+          setPlaceThen(await request<PlaceResult>("GET", `/api/v1/place-then?${q(where)}`)),
+        )}
+        className="flex flex-col gap-2 border-t border-line pt-3"
+      >
+        <h3 className="m-0 text-base font-semibold">A place as it was</h3>
+        <div className="grid gap-2 sm:grid-cols-[1fr_8rem_auto]">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Place name
+            <input
+              required
+              value={where.place}
+              placeholder="Lemberg, Galicia or Abingdon, Berkshire"
+              onChange={(e) => setWhere({ ...where, place: e.target.value })}
+              className={field}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            In which year
+            <input
+              required
+              type="number"
+              min={1000}
+              max={2100}
+              value={where.year}
+              onChange={(e) => setWhere({ ...where, year: e.target.value })}
+              className={field}
+            />
+          </label>
+          <button type="submit" className={`${go} self-end`}>
+            Look it up
+          </button>
+        </div>
+        {error.place && (
+          <p role="alert" className="m-0 text-warning">
+            {error.place}
+          </p>
+        )}
+        {placeThen && (
+          <div aria-label="Place then" className="flex flex-col gap-2 rounded-lg bg-tint p-3">
+            <p className="m-0">{placeThen.summary}</p>
+            {placeThen.found && (
+              <>
+                {placeThen.then.map((p) => (
+                  <p key={p.from} className="m-0 text-sm">
+                    Records were kept in: {p.languages}.
+                  </p>
+                ))}
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">
+                    Every change for {placeThen.region}
+                  </summary>
+                  <ol className="m-0 flex flex-col gap-1 pl-5 text-sm">
+                    {placeThen.timeline.map((p) => (
+                      <li key={p.from}>
+                        <strong>
+                          {p.from}–{p.to ?? "today"}
+                        </strong>
+                        : {p.state}; {p.unit}
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="m-0 mt-1 text-sm text-muted">Based on: {placeThen.basis}</p>
+                </details>
+                <p className="m-0 text-sm text-muted">
+                  {placeThen.note} Search the archives of {placeThen.search_today}.
+                </p>
+              </>
+            )}
           </div>
         )}
       </form>

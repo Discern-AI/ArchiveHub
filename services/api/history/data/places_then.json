@@ -1,0 +1,1299 @@
+{
+  "_about": "Places as they were named and governed at the time (WP16 stage 6, ADR-062). Written for ArchiveHub; each change names its legal basis so it can be checked. Years are inclusive; a year shared by two periods is a year of change. 'called' is how a record of the time would usually name the place.",
+  "places": [
+    {
+      "key": "galicia",
+      "match": [
+        "galicia",
+        "galizien",
+        "lviv",
+        "lwów",
+        "lwow",
+        "lemberg",
+        "lvov",
+        "ternopil",
+        "tarnopol",
+        "przemyśl",
+        "przemysl",
+        "tarnów",
+        "tarnow",
+        "rzeszów",
+        "rzeszow",
+        "stanisławów",
+        "stanislawow",
+        "stanislau",
+        "ivano-frankivsk",
+        "drohobych",
+        "drohobycz",
+        "sambor",
+        "sambir",
+        "brody",
+        "kolomyia",
+        "kołomyja",
+        "kolomea"
+      ],
+      "region": "Galicia",
+      "today": "Poland and Ukraine",
+      "periods": [
+        {
+          "from": 1772,
+          "to": 1918,
+          "state": "Austria (Austria-Hungary from 1867)",
+          "unit": "Kingdom of Galicia and Lodomeria, a crown land of the Habsburgs",
+          "called": "{place}, Galicia, Austria",
+          "languages": "Latin, German and Polish; Greek Catholic registers in Latin or Ukrainian"
+        },
+        {
+          "from": 1918,
+          "to": 1939,
+          "state": "Poland",
+          "unit": "Polish voivodeships (provinces); the east was fought over until 1919",
+          "called": "{place}, Poland",
+          "languages": "Polish and Latin; Ukrainian in Greek Catholic parishes"
+        },
+        {
+          "from": 1939,
+          "to": 1945,
+          "state": "Occupied: the east by the Soviet Union (1939–41), then all of it by Germany (1941–44)",
+          "unit": "Under occupation",
+          "called": "{place}",
+          "languages": "Varies with the occupier"
+        },
+        {
+          "from": 1945,
+          "to": 2100,
+          "state": "Poland (the west) and the Soviet Union, then Ukraine from 1991 (the east, including Lviv, Ternopil and Ivano-Frankivsk)",
+          "unit": "Divided along the post-war border",
+          "called": "{place}",
+          "languages": "Polish; Russian and Ukrainian in the east"
+        }
+      ],
+      "basis": "First Partition of Poland (1772); the end of Austria-Hungary (1918); the Peace of Riga (1921); the post-war border agreed in 1945.",
+      "countries": [
+        "PL",
+        "UA",
+        "AT"
+      ],
+      "counties": [],
+      "today_by_town": {
+        "lviv": "Ukraine",
+        "lwów": "Ukraine",
+        "lwow": "Ukraine",
+        "lemberg": "Ukraine",
+        "lvov": "Ukraine",
+        "ternopil": "Ukraine",
+        "tarnopol": "Ukraine",
+        "stanisławów": "Ukraine",
+        "stanislawow": "Ukraine",
+        "stanislau": "Ukraine",
+        "ivano-frankivsk": "Ukraine",
+        "drohobych": "Ukraine",
+        "drohobycz": "Ukraine",
+        "sambor": "Ukraine",
+        "sambir": "Ukraine",
+        "brody": "Ukraine",
+        "kolomyia": "Ukraine",
+        "kołomyja": "Ukraine",
+        "kolomea": "Ukraine",
+        "przemyśl": "Poland",
+        "przemysl": "Poland",
+        "tarnów": "Poland",
+        "tarnow": "Poland",
+        "rzeszów": "Poland",
+        "rzeszow": "Poland"
+      }
+    },
+    {
+      "key": "posen",
+      "match": [
+        "posen",
+        "poznań",
+        "poznan",
+        "bromberg",
+        "bydgoszcz",
+        "gnesen",
+        "gniezno",
+        "lissa",
+        "leszno",
+        "inowrocław",
+        "inowroclaw",
+        "hohensalza",
+        "ostrów wielkopolski",
+        "ostrowo"
+      ],
+      "region": "Posen (Greater Poland)",
+      "today": "Poland",
+      "periods": [
+        {
+          "from": 1793,
+          "to": 1807,
+          "state": "Prussia",
+          "unit": "South Prussia (Bromberg was in the Netze District from 1772)",
+          "called": "{place}, South Prussia",
+          "languages": "German, Latin and Polish"
+        },
+        {
+          "from": 1807,
+          "to": 1815,
+          "state": "Duchy of Warsaw (under Napoleon)",
+          "unit": "Duchy of Warsaw",
+          "called": "{place}, Duchy of Warsaw",
+          "languages": "Polish; civil registers from 1808"
+        },
+        {
+          "from": 1815,
+          "to": 1919,
+          "state": "Prussia (German Empire from 1871)",
+          "unit": "Grand Duchy of Posen, from 1848 the Province of Posen",
+          "called": "{place}, Posen, Prussia",
+          "languages": "German, Latin and Polish; German civil registers from 1874"
+        },
+        {
+          "from": 1919,
+          "to": 1939,
+          "state": "Poland",
+          "unit": "Poznań and Pomeranian voivodeships",
+          "called": "{place}, Poland",
+          "languages": "Polish"
+        },
+        {
+          "from": 1939,
+          "to": 1945,
+          "state": "Annexed by Germany",
+          "unit": "Reichsgau Wartheland (Danzig-West Prussia for Bromberg)",
+          "called": "{place}",
+          "languages": "German"
+        },
+        {
+          "from": 1945,
+          "to": 2100,
+          "state": "Poland",
+          "unit": "Poland",
+          "called": "{place}, Poland",
+          "languages": "Polish"
+        }
+      ],
+      "basis": "Second Partition of Poland (1793); Treaty of Tilsit (1807); Congress of Vienna (1815); Treaty of Versailles (1919).",
+      "countries": [
+        "PL",
+        "DE"
+      ],
+      "counties": []
+    },
+    {
+      "key": "alsace-lorraine",
+      "match": [
+        "alsace",
+        "elsass",
+        "elsaß",
+        "strasbourg",
+        "strassburg",
+        "straßburg",
+        "colmar",
+        "mulhouse",
+        "mülhausen",
+        "muhlhausen",
+        "haguenau",
+        "hagenau",
+        "metz",
+        "thionville",
+        "diedenhofen",
+        "sarreguemines",
+        "saargemünd"
+      ],
+      "region": "Alsace and the Moselle part of Lorraine",
+      "today": "France",
+      "periods": [
+        {
+          "from": 1648,
+          "to": 1871,
+          "state": "France (Metz from 1552, Strasbourg from 1681, the Duchy of Lorraine's towns from 1766, Mulhouse from 1798)",
+          "unit": "French departments from 1790 (Bas-Rhin, Haut-Rhin, Moselle)",
+          "called": "{place}, France",
+          "languages": "French, German and Latin; French civil registers from 1792"
+        },
+        {
+          "from": 1871,
+          "to": 1918,
+          "state": "German Empire",
+          "unit": "Reichsland Elsass-Lothringen",
+          "called": "{place}, Elsass-Lothringen, Germany",
+          "languages": "German"
+        },
+        {
+          "from": 1918,
+          "to": 1940,
+          "state": "France",
+          "unit": "Bas-Rhin, Haut-Rhin and Moselle",
+          "called": "{place}, France",
+          "languages": "French"
+        },
+        {
+          "from": 1940,
+          "to": 1944,
+          "state": "Annexed by Germany in practice",
+          "unit": "Under German civil administration",
+          "called": "{place}",
+          "languages": "German"
+        },
+        {
+          "from": 1944,
+          "to": 2100,
+          "state": "France",
+          "unit": "Bas-Rhin, Haut-Rhin and Moselle",
+          "called": "{place}, France",
+          "languages": "French"
+        }
+      ],
+      "basis": "Peace of Westphalia (1648); Treaty of Frankfurt (1871); Treaty of Versailles (1919).",
+      "countries": [
+        "FR",
+        "DE"
+      ],
+      "counties": []
+    },
+    {
+      "key": "north-schleswig",
+      "match": [
+        "north schleswig",
+        "nordschleswig",
+        "sønderjylland",
+        "sonderjylland",
+        "aabenraa",
+        "apenrade",
+        "sønderborg",
+        "sonderborg",
+        "sonderburg",
+        "haderslev",
+        "hadersleben",
+        "tønder",
+        "tonder",
+        "tondern"
+      ],
+      "region": "North Schleswig",
+      "today": "Denmark",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1864,
+          "state": "Denmark (the Duchy of Schleswig, under the Danish king)",
+          "unit": "Duchy of Schleswig",
+          "called": "{place}, Schleswig, Denmark",
+          "languages": "Danish and German"
+        },
+        {
+          "from": 1864,
+          "to": 1920,
+          "state": "Prussia (German Empire from 1871)",
+          "unit": "Province of Schleswig-Holstein from 1867",
+          "called": "{place}, Schleswig-Holstein, Prussia",
+          "languages": "German; German civil registers from 1874"
+        },
+        {
+          "from": 1920,
+          "to": 2100,
+          "state": "Denmark",
+          "unit": "Sønderjylland",
+          "called": "{place}, Denmark",
+          "languages": "Danish"
+        }
+      ],
+      "basis": "Second Schleswig War and the Treaty of Vienna (1864); the Schleswig plebiscites (1920).",
+      "countries": [
+        "DK",
+        "DE"
+      ],
+      "counties": []
+    },
+    {
+      "key": "finland",
+      "match": [
+        "finland",
+        "suomi",
+        "helsinki",
+        "helsingfors",
+        "turku",
+        "åbo",
+        "abo",
+        "tampere",
+        "tammerfors",
+        "oulu",
+        "uleåborg",
+        "vaasa",
+        "vasa",
+        "pori",
+        "björneborg"
+      ],
+      "region": "Finland",
+      "today": "Finland",
+      "periods": [
+        {
+          "from": 1200,
+          "to": 1809,
+          "state": "Sweden",
+          "unit": "Part of the Swedish realm",
+          "called": "{place}, Sweden",
+          "languages": "Swedish and Latin; Lutheran parish registers"
+        },
+        {
+          "from": 1809,
+          "to": 1917,
+          "state": "Russian Empire",
+          "unit": "Grand Duchy of Finland, with its own laws and records",
+          "called": "{place}, Finland, Russian Empire",
+          "languages": "Swedish, then Finnish; Lutheran parish registers"
+        },
+        {
+          "from": 1917,
+          "to": 2100,
+          "state": "Finland (independent from 6 December 1917)",
+          "unit": "Finland",
+          "called": "{place}, Finland",
+          "languages": "Finnish and Swedish"
+        }
+      ],
+      "basis": "Treaty of Fredrikshamn (1809); Finland's declaration of independence (1917).",
+      "countries": [
+        "FI",
+        "SE",
+        "RU"
+      ],
+      "counties": []
+    },
+    {
+      "key": "vyborg",
+      "match": [
+        "vyborg",
+        "viipuri",
+        "viborg",
+        "karelian isthmus",
+        "sortavala",
+        "käkisalmi",
+        "priozersk"
+      ],
+      "region": "Finnish Karelia",
+      "today": "Russia",
+      "periods": [
+        {
+          "from": 1721,
+          "to": 1812,
+          "state": "Russian Empire",
+          "unit": "Vyborg Governorate",
+          "called": "{place}, Russian Empire",
+          "languages": "Swedish, German and Russian"
+        },
+        {
+          "from": 1812,
+          "to": 1917,
+          "state": "Russian Empire",
+          "unit": "Joined to the Grand Duchy of Finland",
+          "called": "{place}, Finland, Russian Empire",
+          "languages": "Swedish and Finnish"
+        },
+        {
+          "from": 1917,
+          "to": 1940,
+          "state": "Finland",
+          "unit": "Viipuri Province",
+          "called": "{place}, Finland",
+          "languages": "Finnish and Swedish"
+        },
+        {
+          "from": 1940,
+          "to": 1944,
+          "state": "Soviet Union (1940–41), Finland again (1941–44)",
+          "unit": "Fought over",
+          "called": "{place}",
+          "languages": "Varies"
+        },
+        {
+          "from": 1944,
+          "to": 2100,
+          "state": "Soviet Union, then Russia from 1991",
+          "unit": "Leningrad Oblast",
+          "called": "{place}",
+          "languages": "Russian; Finnish parish registers were moved to Finland"
+        }
+      ],
+      "basis": "Treaty of Nystad (1721); Moscow Peace Treaty (1940); Paris Peace Treaty (1947).",
+      "countries": [
+        "RU",
+        "FI"
+      ],
+      "counties": []
+    },
+    {
+      "key": "ireland",
+      "match": [
+        "irish free state",
+        "éire",
+        "eire",
+        "republic of ireland",
+        "carlow",
+        "cavan",
+        "clare",
+        "cork",
+        "donegal",
+        "dublin",
+        "galway",
+        "kerry",
+        "kildare",
+        "kilkenny",
+        "king's county",
+        "laois",
+        "queen's county",
+        "leitrim",
+        "limerick",
+        "longford",
+        "louth",
+        "mayo",
+        "meath",
+        "monaghan",
+        "offaly",
+        "roscommon",
+        "sligo",
+        "tipperary",
+        "waterford",
+        "westmeath",
+        "wexford",
+        "wicklow",
+        "kingstown",
+        "queenstown"
+      ],
+      "region": "The 26 counties of today's Ireland",
+      "today": "Ireland",
+      "periods": [
+        {
+          "from": 1542,
+          "to": 1800,
+          "state": "Kingdom of Ireland, under the English (later British) crown",
+          "unit": "Kingdom of Ireland",
+          "called": "{place}, Ireland",
+          "languages": "English and Latin; Catholic registers often in Latin"
+        },
+        {
+          "from": 1801,
+          "to": 1922,
+          "state": "United Kingdom of Great Britain and Ireland",
+          "unit": "Ireland, part of the UK",
+          "called": "{place}, Ireland",
+          "languages": "English; civil registration of all births and deaths from 1864"
+        },
+        {
+          "from": 1922,
+          "to": 1937,
+          "state": "Irish Free State",
+          "unit": "Irish Free State, a dominion",
+          "called": "{place}, Irish Free State",
+          "languages": "English and Irish"
+        },
+        {
+          "from": 1937,
+          "to": 2100,
+          "state": "Ireland (Éire); declared a republic in 1949",
+          "unit": "Ireland",
+          "called": "{place}, Ireland",
+          "languages": "English and Irish"
+        }
+      ],
+      "basis": "Acts of Union (1800, in force 1801); Anglo-Irish Treaty (1921, in force 1922); Constitution of Ireland (1937); Republic of Ireland Act (1948, in force 1949). King's County is now Offaly, Queen's County Laois, Kingstown Dún Laoghaire and Queenstown Cobh.",
+      "countries": [
+        "IE",
+        "GB"
+      ],
+      "counties": []
+    },
+    {
+      "key": "baltic",
+      "match": [
+        "riga",
+        "livonia",
+        "livland",
+        "courland",
+        "kurland",
+        "mitau",
+        "jelgava",
+        "libau",
+        "liepāja",
+        "liepaja",
+        "windau",
+        "ventspils",
+        "estland",
+        "estonia",
+        "reval",
+        "tallinn",
+        "dorpat",
+        "tartu",
+        "pernau",
+        "pärnu",
+        "latvia"
+      ],
+      "region": "Estonia and Latvia",
+      "today": "Estonia or Latvia",
+      "periods": [
+        {
+          "from": 1721,
+          "to": 1918,
+          "state": "Russian Empire (Courland from 1795)",
+          "unit": "Governorates of Estland, Livland and Courland",
+          "called": "{place}, Russian Empire",
+          "languages": "German (Lutheran parish registers), Latin, Russian"
+        },
+        {
+          "from": 1918,
+          "to": 1940,
+          "state": "Estonia or Latvia, independent",
+          "unit": "Republic of Estonia or Latvia",
+          "called": "{place}, Estonia or Latvia",
+          "languages": "Estonian or Latvian, and German"
+        },
+        {
+          "from": 1940,
+          "to": 1991,
+          "state": "Soviet Union (German occupation 1941–44)",
+          "unit": "Estonian or Latvian SSR",
+          "called": "{place}, USSR",
+          "languages": "Russian, Estonian or Latvian"
+        },
+        {
+          "from": 1991,
+          "to": 2100,
+          "state": "Estonia or Latvia, independent again",
+          "unit": "Estonia or Latvia",
+          "called": "{place}",
+          "languages": "Estonian or Latvian"
+        }
+      ],
+      "basis": "Treaty of Nystad (1721); Third Partition of Poland (1795); independence (1918); Soviet annexation (1940); restored independence (1991).",
+      "countries": [
+        "EE",
+        "LV",
+        "RU",
+        "DE"
+      ],
+      "counties": [],
+      "today_by_town": {
+        "estland": "Estonia",
+        "estonia": "Estonia",
+        "reval": "Estonia",
+        "tallinn": "Estonia",
+        "dorpat": "Estonia",
+        "tartu": "Estonia",
+        "pernau": "Estonia",
+        "pärnu": "Estonia",
+        "riga": "Latvia",
+        "livonia": "Latvia and Estonia",
+        "livland": "Latvia and Estonia",
+        "courland": "Latvia",
+        "kurland": "Latvia",
+        "mitau": "Latvia",
+        "jelgava": "Latvia",
+        "libau": "Latvia",
+        "liepāja": "Latvia",
+        "liepaja": "Latvia",
+        "windau": "Latvia",
+        "ventspils": "Latvia",
+        "latvia": "Latvia"
+      }
+    },
+    {
+      "key": "vilnius",
+      "match": [
+        "vilnius",
+        "wilno",
+        "vilna",
+        "wilna",
+        "vilne"
+      ],
+      "region": "Vilnius region",
+      "today": "Lithuania",
+      "periods": [
+        {
+          "from": 1795,
+          "to": 1915,
+          "state": "Russian Empire",
+          "unit": "Vilna Governorate",
+          "called": "{place}, Vilna, Russian Empire",
+          "languages": "Russian, Polish and Latin; Jewish registers in Russian and Hebrew"
+        },
+        {
+          "from": 1915,
+          "to": 1920,
+          "state": "German occupation, then fought over",
+          "unit": "Contested",
+          "called": "{place}",
+          "languages": "Varies"
+        },
+        {
+          "from": 1920,
+          "to": 1939,
+          "state": "Poland (Central Lithuania 1920–22)",
+          "unit": "Wilno Voivodeship",
+          "called": "{place}, Poland",
+          "languages": "Polish"
+        },
+        {
+          "from": 1939,
+          "to": 1990,
+          "state": "Lithuania (1939–40), the Soviet Union (German occupation 1941–44)",
+          "unit": "Lithuanian SSR",
+          "called": "{place}",
+          "languages": "Lithuanian and Russian"
+        },
+        {
+          "from": 1990,
+          "to": 2100,
+          "state": "Lithuania",
+          "unit": "Lithuania",
+          "called": "{place}, Lithuania",
+          "languages": "Lithuanian"
+        }
+      ],
+      "basis": "Third Partition of Poland (1795); Polish annexation (1922); Soviet–Lithuanian treaty (1939); Lithuania's restored independence (1990).",
+      "countries": [
+        "LT",
+        "PL",
+        "RU"
+      ],
+      "counties": []
+    },
+    {
+      "key": "bohemia-moravia",
+      "match": [
+        "bohemia",
+        "böhmen",
+        "moravia",
+        "mähren",
+        "prague",
+        "praha",
+        "prag",
+        "brno",
+        "brünn",
+        "plzeň",
+        "plzen",
+        "pilsen",
+        "olomouc",
+        "olmütz",
+        "budweis",
+        "české budějovice",
+        "ceske budejovice",
+        "karlsbad",
+        "karlovy vary",
+        "sudetenland"
+      ],
+      "region": "Bohemia and Moravia",
+      "today": "Czechia",
+      "periods": [
+        {
+          "from": 1526,
+          "to": 1918,
+          "state": "Habsburg monarchy (Austrian Empire from 1804, Austria-Hungary from 1867)",
+          "unit": "Kingdom of Bohemia; Margraviate of Moravia",
+          "called": "{place}, Bohemia (or Moravia), Austria",
+          "languages": "Latin, German and Czech"
+        },
+        {
+          "from": 1918,
+          "to": 1938,
+          "state": "Czechoslovakia",
+          "unit": "Czechoslovakia",
+          "called": "{place}, Czechoslovakia",
+          "languages": "Czech and German"
+        },
+        {
+          "from": 1938,
+          "to": 1945,
+          "state": "Germany (the Sudetenland from 1938; the Protectorate of Bohemia and Moravia from 1939)",
+          "unit": "Under German rule",
+          "called": "{place}",
+          "languages": "German and Czech"
+        },
+        {
+          "from": 1945,
+          "to": 1992,
+          "state": "Czechoslovakia",
+          "unit": "Czechoslovakia",
+          "called": "{place}, Czechoslovakia",
+          "languages": "Czech"
+        },
+        {
+          "from": 1993,
+          "to": 2100,
+          "state": "Czech Republic (Czechia)",
+          "unit": "Czech Republic",
+          "called": "{place}, Czech Republic",
+          "languages": "Czech"
+        }
+      ],
+      "basis": "Habsburg succession (1526); independence of Czechoslovakia (1918); Munich Agreement (1938); dissolution of Czechoslovakia (1993).",
+      "countries": [
+        "CZ",
+        "AT",
+        "SK",
+        "DE"
+      ],
+      "counties": []
+    },
+    {
+      "key": "transylvania",
+      "match": [
+        "transylvania",
+        "siebenbürgen",
+        "erdély",
+        "erdely",
+        "cluj",
+        "kolozsvár",
+        "kolozsvar",
+        "klausenburg",
+        "sibiu",
+        "nagyszeben",
+        "hermannstadt",
+        "brașov",
+        "brasov",
+        "brassó",
+        "kronstadt",
+        "târgu mureș",
+        "targu mures",
+        "marosvásárhely",
+        "sighișoara",
+        "schässburg"
+      ],
+      "region": "Transylvania",
+      "today": "Romania",
+      "periods": [
+        {
+          "from": 1699,
+          "to": 1867,
+          "state": "Habsburg monarchy",
+          "unit": "Principality (from 1765 Grand Principality) of Transylvania",
+          "called": "{place}, Transylvania, Austria",
+          "languages": "Latin, Hungarian, German and Romanian"
+        },
+        {
+          "from": 1867,
+          "to": 1918,
+          "state": "Kingdom of Hungary, in Austria-Hungary",
+          "unit": "Hungarian counties",
+          "called": "{place}, Hungary",
+          "languages": "Hungarian; Hungarian civil registers from 1895"
+        },
+        {
+          "from": 1918,
+          "to": 1940,
+          "state": "Romania",
+          "unit": "Romanian counties",
+          "called": "{place}, Romania",
+          "languages": "Romanian"
+        },
+        {
+          "from": 1940,
+          "to": 1944,
+          "state": "The north (including Cluj and Târgu Mureș) under Hungary; the south (Sibiu, Brașov) Romanian",
+          "unit": "Divided",
+          "called": "{place}",
+          "languages": "Hungarian or Romanian"
+        },
+        {
+          "from": 1944,
+          "to": 2100,
+          "state": "Romania",
+          "unit": "Romania",
+          "called": "{place}, Romania",
+          "languages": "Romanian"
+        }
+      ],
+      "basis": "Treaty of Karlowitz (1699); the Austro-Hungarian Compromise (1867); Treaty of Trianon (1920); Second Vienna Award (1940); Paris Peace Treaty (1947).",
+      "countries": [
+        "RO",
+        "HU",
+        "AT"
+      ],
+      "counties": []
+    },
+    {
+      "key": "south-tyrol",
+      "match": [
+        "south tyrol",
+        "südtirol",
+        "sudtirol",
+        "alto adige",
+        "bolzano",
+        "bozen",
+        "merano",
+        "meran",
+        "bressanone",
+        "brixen",
+        "brunico",
+        "bruneck"
+      ],
+      "region": "South Tyrol",
+      "today": "Italy",
+      "periods": [
+        {
+          "from": 1815,
+          "to": 1918,
+          "state": "Austria (Austria-Hungary from 1867)",
+          "unit": "County of Tyrol (under Bavaria and Napoleon's Italy, 1805–14)",
+          "called": "{place}, Tyrol, Austria",
+          "languages": "German, Latin and Italian"
+        },
+        {
+          "from": 1919,
+          "to": 2100,
+          "state": "Italy",
+          "unit": "Province of Bolzano",
+          "called": "{place}, Italy",
+          "languages": "Italian and German"
+        }
+      ],
+      "basis": "Congress of Vienna (1815); Treaty of Saint-Germain (1919).",
+      "countries": [
+        "IT",
+        "AT"
+      ],
+      "counties": []
+    },
+    {
+      "key": "bessarabia",
+      "match": [
+        "bessarabia",
+        "basarabia",
+        "chișinău",
+        "chisinau",
+        "kishinev",
+        "kischinew",
+        "bender",
+        "tighina",
+        "bălți",
+        "balti",
+        "beltsy"
+      ],
+      "region": "Bessarabia",
+      "today": "Moldova (the south and north edges are in Ukraine)",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1812,
+          "state": "Principality of Moldavia, under the Ottoman Empire",
+          "unit": "Moldavia",
+          "called": "{place}, Moldavia",
+          "languages": "Romanian (Cyrillic script) and Greek"
+        },
+        {
+          "from": 1812,
+          "to": 1918,
+          "state": "Russian Empire",
+          "unit": "Bessarabia Governorate",
+          "called": "{place}, Bessarabia, Russian Empire",
+          "languages": "Russian; Jewish registers in Russian and Hebrew"
+        },
+        {
+          "from": 1918,
+          "to": 1940,
+          "state": "Romania",
+          "unit": "Romanian counties",
+          "called": "{place}, Romania",
+          "languages": "Romanian"
+        },
+        {
+          "from": 1940,
+          "to": 1944,
+          "state": "Soviet Union (1940–41), Romania (1941–44)",
+          "unit": "Fought over",
+          "called": "{place}",
+          "languages": "Varies"
+        },
+        {
+          "from": 1944,
+          "to": 2100,
+          "state": "Soviet Union (Moldavian or Ukrainian SSR), then Moldova or Ukraine from 1991",
+          "unit": "Moldavian SSR / Ukrainian SSR",
+          "called": "{place}",
+          "languages": "Russian, Romanian"
+        }
+      ],
+      "basis": "Treaty of Bucharest (1812); union with Romania (1918); Soviet occupation (1940); Paris Peace Treaty (1947); independence of Moldova (1991).",
+      "countries": [
+        "MD",
+        "UA",
+        "RO",
+        "RU"
+      ],
+      "counties": []
+    },
+    {
+      "key": "newfoundland",
+      "match": [
+        "newfoundland",
+        "st. john's, newfoundland",
+        "st john's, newfoundland",
+        "labrador"
+      ],
+      "region": "Newfoundland",
+      "today": "Canada",
+      "periods": [
+        {
+          "from": 1583,
+          "to": 1907,
+          "state": "British colony",
+          "unit": "Colony of Newfoundland (self-governing from 1855)",
+          "called": "{place}, Newfoundland",
+          "languages": "English"
+        },
+        {
+          "from": 1907,
+          "to": 1949,
+          "state": "Dominion of Newfoundland, separate from Canada (governed by a commission from 1934)",
+          "unit": "Dominion of Newfoundland",
+          "called": "{place}, Newfoundland",
+          "languages": "English"
+        },
+        {
+          "from": 1949,
+          "to": 2100,
+          "state": "Canada (from 31 March 1949)",
+          "unit": "Province of Newfoundland (and Labrador from 2001)",
+          "called": "{place}, Newfoundland, Canada",
+          "languages": "English"
+        }
+      ],
+      "basis": "Dominion status (1907); the Commission of Government (1934); confederation with Canada (1949). Records before 1949 are Newfoundland's, not Canada's.",
+      "countries": [
+        "CA",
+        "GB"
+      ],
+      "counties": []
+    },
+    {
+      "key": "vale-of-white-horse",
+      "match": [
+        "abingdon",
+        "wantage",
+        "wallingford",
+        "didcot",
+        "faringdon",
+        "vale of white horse",
+        "cumnor",
+        "sutton courtenay",
+        "steventon",
+        "blewbury"
+      ],
+      "region": "North Berkshire (the Vale of White Horse and around)",
+      "today": "Oxfordshire, England",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1974,
+          "state": "England",
+          "unit": "Berkshire",
+          "called": "{place}, Berkshire, England",
+          "languages": "English and Latin"
+        },
+        {
+          "from": 1974,
+          "to": 2100,
+          "state": "England",
+          "unit": "Oxfordshire (from 1 April 1974)",
+          "called": "{place}, Oxfordshire, England",
+          "languages": "English"
+        }
+      ],
+      "basis": "Local Government Act 1972, in force 1 April 1974. Older records are usually filed under Berkshire, including at the Berkshire Record Office.",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "berkshire",
+        "berks",
+        "oxfordshire",
+        "oxon"
+      ]
+    },
+    {
+      "key": "slough-eton",
+      "match": [
+        "slough",
+        "eton",
+        "langley, buckinghamshire",
+        "datchet",
+        "wexham",
+        "upton-cum-chalvey",
+        "chalvey"
+      ],
+      "region": "Slough and Eton",
+      "today": "Berkshire, England",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1974,
+          "state": "England",
+          "unit": "Buckinghamshire",
+          "called": "{place}, Buckinghamshire, England",
+          "languages": "English and Latin"
+        },
+        {
+          "from": 1974,
+          "to": 2100,
+          "state": "England",
+          "unit": "Berkshire (from 1 April 1974)",
+          "called": "{place}, Berkshire, England",
+          "languages": "English"
+        }
+      ],
+      "basis": "Local Government Act 1972, in force 1 April 1974. Older records are usually filed under Buckinghamshire.",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "buckinghamshire",
+        "bucks",
+        "berkshire",
+        "berks"
+      ]
+    },
+    {
+      "key": "cumbria",
+      "match": [
+        "cumberland",
+        "westmorland",
+        "carlisle",
+        "kendal",
+        "penrith",
+        "whitehaven",
+        "workington",
+        "cockermouth",
+        "keswick",
+        "appleby",
+        "kirkby stephen",
+        "barrow-in-furness",
+        "ulverston",
+        "furness"
+      ],
+      "region": "Cumberland, Westmorland and Furness",
+      "today": "Cumbria, England",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1974,
+          "state": "England",
+          "unit": "Cumberland or Westmorland (Furness, including Barrow and Ulverston, was in Lancashire)",
+          "called": "{place}, Cumberland, Westmorland or Lancashire, England",
+          "languages": "English and Latin"
+        },
+        {
+          "from": 1974,
+          "to": 2100,
+          "state": "England",
+          "unit": "Cumbria (from 1 April 1974)",
+          "called": "{place}, Cumbria, England",
+          "languages": "English"
+        }
+      ],
+      "basis": "Local Government Act 1972, in force 1 April 1974.",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "cumberland",
+        "westmorland",
+        "cumbria",
+        "lancashire",
+        "lancs"
+      ]
+    },
+    {
+      "key": "huntingdonshire",
+      "match": [
+        "huntingdonshire",
+        "huntingdon",
+        "st neots",
+        "st. neots",
+        "st ives, huntingdonshire",
+        "godmanchester",
+        "kimbolton"
+      ],
+      "region": "Huntingdonshire",
+      "today": "Cambridgeshire, England",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1965,
+          "state": "England",
+          "unit": "Huntingdonshire",
+          "called": "{place}, Huntingdonshire, England",
+          "languages": "English and Latin"
+        },
+        {
+          "from": 1965,
+          "to": 1974,
+          "state": "England",
+          "unit": "Huntingdon and Peterborough",
+          "called": "{place}, Huntingdon and Peterborough, England",
+          "languages": "English"
+        },
+        {
+          "from": 1974,
+          "to": 2100,
+          "state": "England",
+          "unit": "Cambridgeshire (from 1 April 1974)",
+          "called": "{place}, Cambridgeshire, England",
+          "languages": "English"
+        }
+      ],
+      "basis": "Huntingdon and Peterborough was formed in 1965 under the Local Government Act 1958; Local Government Act 1972, in force 1 April 1974.",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "huntingdonshire",
+        "cambridgeshire",
+        "cambs"
+      ]
+    },
+    {
+      "key": "rutland",
+      "match": [
+        "rutland",
+        "oakham",
+        "uppingham"
+      ],
+      "region": "Rutland",
+      "today": "Rutland, England",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1974,
+          "state": "England",
+          "unit": "Rutland",
+          "called": "{place}, Rutland, England",
+          "languages": "English and Latin"
+        },
+        {
+          "from": 1974,
+          "to": 1997,
+          "state": "England",
+          "unit": "Leicestershire (Rutland was a district)",
+          "called": "{place}, Leicestershire, England",
+          "languages": "English"
+        },
+        {
+          "from": 1997,
+          "to": 2100,
+          "state": "England",
+          "unit": "Rutland again (from 1 April 1997)",
+          "called": "{place}, Rutland, England",
+          "languages": "English"
+        }
+      ],
+      "basis": "Local Government Act 1972 (1974); restored as a unitary authority in 1997.",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "rutland",
+        "leicestershire"
+      ]
+    },
+    {
+      "key": "middlesex",
+      "match": [
+        "middlesex",
+        "enfield",
+        "edmonton",
+        "tottenham",
+        "hornsey",
+        "wood green",
+        "harrow",
+        "wembley",
+        "willesden",
+        "hendon",
+        "ealing",
+        "acton",
+        "southall",
+        "brentford",
+        "chiswick",
+        "hounslow",
+        "twickenham",
+        "uxbridge",
+        "hayes, middlesex"
+      ],
+      "region": "Middlesex",
+      "today": "Greater London, England",
+      "periods": [
+        {
+          "from": 1500,
+          "to": 1965,
+          "state": "England",
+          "unit": "Middlesex (the County of London took its inner parts in 1889)",
+          "called": "{place}, Middlesex, England",
+          "languages": "English and Latin"
+        },
+        {
+          "from": 1965,
+          "to": 2100,
+          "state": "England",
+          "unit": "Greater London (from 1 April 1965); Staines and Sunbury went to Surrey",
+          "called": "{place}, London, England",
+          "languages": "English"
+        }
+      ],
+      "basis": "Local Government Act 1888 (County of London, 1889); London Government Act 1963, in force 1 April 1965.",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "middlesex",
+        "london"
+      ]
+    },
+    {
+      "key": "monmouthshire",
+      "match": [
+        "monmouthshire",
+        "newport, monmouthshire",
+        "abergavenny",
+        "chepstow",
+        "monmouth",
+        "pontypool",
+        "ebbw vale",
+        "tredegar",
+        "gwent"
+      ],
+      "region": "Monmouthshire",
+      "today": "Wales",
+      "periods": [
+        {
+          "from": 1535,
+          "to": 1974,
+          "state": "England and Wales (often counted with England in law, as 'Wales and Monmouthshire')",
+          "unit": "Monmouthshire",
+          "called": "{place}, Monmouthshire",
+          "languages": "English and Welsh"
+        },
+        {
+          "from": 1974,
+          "to": 1996,
+          "state": "Wales",
+          "unit": "Gwent (from 1 April 1974)",
+          "called": "{place}, Gwent, Wales",
+          "languages": "English and Welsh"
+        },
+        {
+          "from": 1996,
+          "to": 2100,
+          "state": "Wales",
+          "unit": "Monmouthshire and neighbouring unitary authorities",
+          "called": "{place}, Wales",
+          "languages": "English and Welsh"
+        }
+      ],
+      "basis": "Laws in Wales Act 1535; Local Government Act 1972 (1974), which placed it in Wales; Local Government (Wales) Act 1994 (in force 1996).",
+      "countries": [
+        "GB"
+      ],
+      "counties": [
+        "monmouthshire"
+      ]
+    }
+  ]
+}

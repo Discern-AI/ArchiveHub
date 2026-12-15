@@ -19,8 +19,8 @@ function renderAt(path: string) {
   );
 }
 
-describe("Old dates and names", () => {
-  it("reads a date, a birth year from an age and the forms of a name", async () => {
+describe("Old dates, places and names", () => {
+  it("reads a date, a birth year from an age, a place in a year and the forms of a name", async () => {
     const calls = installFetch({
       "GET /_allauth/browser/v1/auth/session": () => json({ data: { user: USER } }),
       "GET /api/v1/projects": () => json([]),
@@ -46,6 +46,38 @@ describe("Old dates and names", () => {
         }),
       "GET /api/v1/born-from-age": () =>
         json({ born: "in 1791–1796", notes: ["The 1841 census rounded adults' ages down."] }),
+      "GET /api/v1/place-then": () =>
+        json({
+          found: true,
+          summary:
+            "Lemberg in 1890: Austria (Austria-Hungary from 1867); Kingdom of Galicia and Lodomeria. A record of the time would say “Lemberg, Galicia, Austria”. Today: Ukraine.",
+          region: "Galicia",
+          today: "Ukraine",
+          basis: "First Partition of Poland (1772); the end of Austria-Hungary (1918).",
+          note: "Record the place as it was named then, with today's name beside it.",
+          search_today: "Poland, Ukraine and Austria",
+          then: [
+            {
+              from: 1772,
+              to: 1918,
+              state: "Austria",
+              unit: "Galicia",
+              called: "Lemberg, Galicia, Austria",
+              languages: "Latin, German and Polish",
+            },
+          ],
+          timeline: [
+            { from: 1772, to: 1918, state: "Austria", unit: "Galicia", called: "", languages: "" },
+            {
+              from: 1945,
+              to: null,
+              state: "Ukraine",
+              unit: "Lviv Oblast",
+              called: "",
+              languages: "",
+            },
+          ],
+        }),
       "GET /api/v1/name-variants": () =>
         json({
           name: "Gulielmus Smyth",
@@ -65,7 +97,7 @@ describe("Old dates and names", () => {
         }),
     });
     renderAt("/explain");
-    const panel = await screen.findByRole("region", { name: "Old dates and names" });
+    const panel = await screen.findByRole("region", { name: "Old dates, places and names" });
 
     await userEvent.type(within(panel).getByLabelText("The date as written"), "5 Geo. III");
     await userEvent.click(within(panel).getByRole("button", { name: "Read it" }));
@@ -80,6 +112,15 @@ describe("Old dates and names", () => {
       "Born in 1791–1796",
     );
 
+    await userEvent.type(within(panel).getByLabelText("Place name"), "Lemberg, Galicia");
+    await userEvent.type(within(panel).getByLabelText("In which year"), "1890");
+    await userEvent.click(within(panel).getByRole("button", { name: "Look it up" }));
+    const then = await within(panel).findByLabelText("Place then");
+    expect(then).toHaveTextContent("would say “Lemberg, Galicia, Austria”");
+    expect(then).toHaveTextContent("Records were kept in: Latin, German and Polish.");
+    expect(then).toHaveTextContent("1945–today: Ukraine; Lviv Oblast");
+    expect(then).toHaveTextContent("Search the archives of Poland, Ukraine and Austria.");
+
     await userEvent.type(within(panel).getByLabelText("Name as written"), "Gulielmus Smyth");
     await userEvent.click(within(panel).getByRole("button", { name: "Find forms" }));
     const forms = await within(panel).findByLabelText("Name forms");
@@ -91,6 +132,7 @@ describe("Old dates and names", () => {
         "/api/v1/old-dates?text=5+Geo.+III&place=",
         "/api/v1/born-from-age?age=45&year=1841&record=1841+census",
         "/api/v1/name-variants?name=Gulielmus+Smyth",
+        "/api/v1/place-then?place=Lemberg%2C+Galicia&year=1890",
       ]),
     );
   });

@@ -25,7 +25,10 @@ living people's names or private details from the user's files.
 - explain_term explains old money, Poor Law words, old dates (the 1752 calendar change, \
 double dating, quarter days, regnal years), banns, probate, Irish townlands and Ordnance \
 Survey map abbreviations from checked sources. Use it when a record contains such a \
-term; an explanation describes the period, not the person.
+term; an explanation describes the period, not the person. To work out a particular \
+date, use read_old_date (double dates, feasts, regnal years, Julian dates) and \
+birth_year_from_age; don't do the arithmetic yourself. name_variants gives the Latin, \
+pet and abbreviated forms of first names and the surname spellings and codes to search.
 - search_links gives ready links to search a dead person's name in the archives and \
 databases covering where they lived, worldwide (about 450 sources), and the other \
 archives there with advice on searching them. Use it whenever someone asks where to \

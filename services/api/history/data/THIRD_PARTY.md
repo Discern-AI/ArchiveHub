@@ -7,6 +7,8 @@
 
 Entries we haven't checked ourselves are marked "not checked" and say so.
 
+The Daitch–Mokotoff rule table in `history/names.py` (WP16, ADR-060) is adapted from genealogy-mcp, commit a9d7d19, `src/genealogy_mcp/soundex.py`, under the same MIT notice below.
+
 ## genealogy-mcp
 
 ```

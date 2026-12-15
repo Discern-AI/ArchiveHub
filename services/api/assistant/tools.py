@@ -152,6 +152,22 @@ CONNECTOR_KEYS = Literal[
 ]
 
 
+class ReadOldDateInput(_Input):
+    text: str = Field(min_length=1, max_length=300)
+    place: str = Field(default="", max_length=300)
+
+
+class BirthFromAgeInput(_Input):
+    age: int = Field(ge=0, le=120)
+    on: str = Field(default="", max_length=10, description="YYYY-MM-DD of the record")
+    year: int | None = Field(default=None, ge=1000, le=2100)
+    record: str = Field(default="", max_length=100, description="e.g. 1841 census")
+
+
+class NameVariantsInput(_Input):
+    name: str = Field(min_length=1, max_length=200)
+
+
 class ResearchLogInput(_Input):
     person: str = Field(default="", max_length=200)
 
@@ -399,6 +415,38 @@ TOOL_SPECS.append(
     )
 )
 
+TOOL_SPECS.append(
+    (
+        "read_old_date",
+        "Work out an old date exactly: double dating (1723/4), the year starting on 25 "
+        "March before 1752, Julian and Gregorian (with the place, since countries changed "
+        "at different times), church feasts and quarter days in a given year (Michaelmas "
+        "1730, Whitsun 1801), and regnal years (5 Geo. III). Give the date as written and "
+        "the place. Use it whenever a record has such a date, rather than working it out "
+        "yourself.",
+        ReadOldDateInput,
+    )
+)
+TOOL_SPECS.append(
+    (
+        "birth_year_from_age",
+        "The range a birth falls in for someone of a given age on a record's date or in "
+        "its year, allowing for the 1841 census rounding adults' ages down to a multiple of "
+        "5. Ages in records are often wrong: give the range, not a single year.",
+        BirthFromAgeInput,
+    )
+)
+TOOL_SPECS.append(
+    (
+        "name_variants",
+        "Forms of a name to search for: what a Latin, pet-name or abbreviated first name "
+        "stands for (Gulielmus, Polly, Jno), its other forms, surname spellings a clerk "
+        "might have written, and the Soundex and Daitch–Mokotoff codes indexes use. "
+        "Worked out here; nothing is sent anywhere.",
+        NameVariantsInput,
+    )
+)
+
 TOOL_LABELS = {
     "search_source_directory": "Searching the source directory",
     "search_records": "Searching records",
@@ -418,6 +466,9 @@ TOOL_LABELS = {
     "find_service_provider": "Looking in the directory",
     "search_links": "Making search links",
     "research_log": "Reading the research log",
+    "read_old_date": "Reading an old date",
+    "birth_year_from_age": "Working out a birth year",
+    "name_variants": "Finding forms of a name",
 }
 
 
@@ -904,6 +955,28 @@ class ToolKit:
                 }
             )
         return {"results": out, "note": "Entries describe sources; they are not records."}
+
+    def _read_old_date(self, args: ReadOldDateInput) -> dict[str, Any]:
+        from history.olddates import read_date
+
+        self.log("Searched", f"Old date “{args.text}”")
+        return read_date(args.text, args.place)
+
+    def _birth_year_from_age(self, args: BirthFromAgeInput) -> dict[str, Any]:
+        from datetime import date as _date
+
+        from history.olddates import birth_from_age
+
+        try:
+            on = _date.fromisoformat(args.on) if args.on else None
+            return birth_from_age(args.age, on=on, year=args.year, record=args.record)
+        except ValueError as exc:
+            return {"error": str(exc)}
+
+    def _name_variants(self, args: NameVariantsInput) -> dict[str, Any]:
+        from history.names import variants
+
+        return variants(args.name)
 
     def _research_log(self, args: ResearchLogInput) -> dict[str, Any]:
         from genealogy.models import ResearchLogEntry

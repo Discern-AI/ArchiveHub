@@ -184,9 +184,16 @@ def test_person_page_shows_strength_and_marks_copies(imported, alice_client, pro
         return next(a for a in fact["answers"] if a["id"] == str(claim.id))
 
     answer = answer_for()
-    # Corroborated, but the imported "Publican" has a source too: a conflict to resolve.
-    assert answer["strength"]["level"] == "contradicted"
+    # The imported "Publican" differs, but the tree file isn't a source, so no conflict.
+    assert answer["strength"]["level"] == "corroborated"
     assert answer["strength"]["independent"] == 2
+    page = alice_client.get(f"/api/v1/projects/{project.id}/people/{arthur.id}").json()
+    fact = next(f for f in page["facts"] if f["question"] == "occupation")
+    imported_answer = next(a for a in fact["answers"] if a["value"] == "Publican")
+    assert imported_answer["strength"]["level"] == "contradicted"
+    born = next(f for f in page["facts"] if f["question"] == "birth date")["answers"][0]
+    assert born["strength"]["level"] == "none"
+    assert "imported family tree" in born["strength"]["why"]
     assert {e["id"] for e in answer["evidence"]} == {str(one.id), str(two.id)}
 
     url = f"/api/v1/projects/{project.id}/evidence/{two.id}"

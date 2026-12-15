@@ -46,13 +46,24 @@ def independent(evidence: Iterable[Any]) -> int:
     return len(groups)
 
 
+def from_tree_file(e: Any) -> bool:
+    """Evidence that is only the imported family tree file. A compiled tree says what
+    someone concluded, not where it came from, so it isn't counted as a source."""
+    return bool(e.file_id) and e.file.kind == "gedcom"
+
+
 def strength(claim: Any, rivals: Iterable[Any] = ()) -> dict[str, Any]:
     """`rivals` are the other answers to the same question (different values)."""
-    evidence = list(claim.evidence.all())
+    evidence = [e for e in claim.evidence.all() if not from_tree_file(e)]
+    tree_only = not evidence and any(True for _ in claim.evidence.all())
     supporting = [e for e in evidence if e.stance == "supports"]
     disputing = [e for e in evidence if e.stance == "disputes"]
     n = independent(supporting)
-    rival_backed = [r for r in rivals if any(e.stance == "supports" for e in r.evidence.all())]
+    rival_backed = [
+        r
+        for r in rivals
+        if any(e.stance == "supports" and not from_tree_file(e) for e in r.evidence.all())
+    ]
     if disputing or rival_backed:
         level = "contradicted"
     elif n >= 2:
@@ -74,6 +85,8 @@ def strength(claim: Any, rivals: Iterable[Any] = ()) -> dict[str, Any]:
     elif level == "single":
         copies = len(supporting) - 1
         why = f"One source ({copies + 1} copies of the same original)" if copies else "One source"
+    elif tree_only:
+        why = "Only in the imported family tree, which doesn't say where it came from"
     else:
         why = "Nothing backs this yet"
     return {

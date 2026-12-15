@@ -210,6 +210,9 @@ def test_tree_graph(imported, alice_client, bob_client, project):
     assert bob_client.get(f"/api/v1/projects/{project.id}/tree-graph").status_code == 404
 
 
+AGREE = ["birth year or age", "place they lived"]
+
+
 def test_saved_finds_back_facts(imported, alice_client, bob, bob_client, project):
     from explorer.models import BasketItem
     from projects.models import ProjectMember, Role
@@ -225,7 +228,8 @@ def test_saved_finds_back_facts(imported, alice_client, bob, bob_client, project
                                           storage="reference_only")  # fmt: skip
     url = f"/api/v1/projects/{project.id}/people/{tom.id}/claims"
     body = {"predicate": "occupation", "value": "Postman", "status": "documented", "note": "",
-            "evidence": [{"basket_item_id": str(saved.id), "note": "Named as a temporary postman."}]}  # fmt: skip
+            "evidence": [{"basket_item_id": str(saved.id), "note": "Named as a temporary postman.",
+                          "agreeing": AGREE}]}  # fmt: skip
     r = alice_client.post(url, body, content_type=JSON)
     assert r.status_code == 201
     claim_id = r.json()["id"]
@@ -245,9 +249,8 @@ def test_saved_finds_back_facts(imported, alice_client, bob, bob_client, project
         alice_client.post(add, {"basket_item_id": str(elsewhere.id)}, content_type=JSON).status_code
         == 422
     )
-    assert alice_client.post(add, {"basket_item_id": str(saved.id)}, content_type=JSON).json() == {
-        "added": 0
-    }
+    again = {"basket_item_id": str(saved.id), "agreeing": AGREE}
+    assert alice_client.post(add, again, content_type=JSON).json() == {"added": 0}
     # Viewers can't add evidence; a saved item backing a fact can't be removed.
     ProjectMember.objects.create(project=project, user=bob, role=Role.VIEWER)
     assert (

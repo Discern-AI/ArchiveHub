@@ -245,3 +245,38 @@ class Explanation(BaseModel):
 
     class Meta:
         ordering = ["term"]
+
+
+# --- The research log (WP16 stage 3, ADR-059) ----------------------------------------
+
+
+class SearchResult(models.TextChoices):
+    FOUND = "found", "Found something"
+    UNSURE = "unsure", "Found something, not sure it's them"
+    NOTHING = "nothing", "Nothing found"
+
+
+class ResearchLogEntry(BaseModel):
+    """One search: where, what for, how, and what came of it. "Nothing found" is worth
+    keeping, but only with the method, so it can be judged and not repeated."""
+
+    project = models.ForeignKey("projects.Project", on_delete=models.CASCADE, related_name="+")
+    person = models.ForeignKey(
+        "history.Person", null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    where = models.CharField(max_length=200, help_text="The archive, site or index searched")
+    source_key = models.CharField(max_length=100, blank=True)
+    searched_for = models.CharField(max_length=500)
+    method = models.TextField(blank=True, help_text="Names and spellings, years, places, filters")
+    result = models.CharField(max_length=10, choices=SearchResult.choices)
+    found = models.PositiveIntegerField(null=True, blank=True)
+    url = models.URLField(max_length=500, blank=True)
+    note = models.TextField(blank=True)
+    searched_on = models.DateField()
+    by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    by_assistant = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-searched_on", "-created_at"]

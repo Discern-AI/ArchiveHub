@@ -372,6 +372,12 @@ class AssertionEvidence(BaseModel):
     suggested_weight = models.CharField(max_length=12, blank=True)
     weight_by = models.CharField(max_length=10, blank=True, help_text="ai, editor or user")
     weight_note = models.TextField(blank=True)
+    # Copies of one original (an index entry, a transcript, an image of the same register
+    # entry) share a group and count once (ADR-059). Empty means it stands alone.
+    copy_group = models.UUIDField(null=True, blank=True)
+    # The facts besides the name that agree between this record and the person, as the
+    # person linking it said (ADR-059: at least two to link a record to someone).
+    agreeing = models.JSONField(default=list, blank=True)
 
     class Meta:
         verbose_name_plural = "assertion evidence"

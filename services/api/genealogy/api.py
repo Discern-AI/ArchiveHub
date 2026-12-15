@@ -21,6 +21,7 @@ from projects.permissions import editable_projects, visible_projects
 
 from .changes import blockers, undo
 from .context import life_and_times
+from .evidence import MATCH_FACTS, check_agreeing, strength, suggest
 from .explain import explain_record
 from .exporter import current_values, export_gedcom, export_gedzip
 from .gallery import (
@@ -97,6 +98,10 @@ def person_detail(request: HttpRequest, project_id: UUID, person_id: UUID) -> di
             partners.append(r.relative if r.person_id == person.id else r.person)
     rel_values = current_values(project, [p.id for p in parents + children + partners])
     chosen = {k: a.id for k, a in values.get(person.id, {}).items()}
+
+    def rivals(claims, c):
+        return [r for r in claims if r.value.strip().lower() != c.value.strip().lower()]
+
     return {
         **_brief(person, values),
         "parents": [_brief(p, rel_values) for p in parents],
@@ -114,8 +119,12 @@ def person_detail(request: HttpRequest, project_id: UUID, person_id: UUID) -> di
                         "method": c.method,
                         "note": c.note,
                         "in_use": chosen.get(predicate.lower()) == c.id,
+                        "strength": strength(c, rivals(claims, c)),
                         "evidence": [
                             {
+                                "id": str(e.id),
+                                "copy_group": str(e.copy_group) if e.copy_group else None,
+                                "agreeing": e.agreeing,
                                 "title": e.title,
                                 "url": e.url,
                                 "what_it_says": e.note,
@@ -137,6 +146,9 @@ class EvidenceIn(Schema):
     basket_item_id: UUID
     note: str = ""
     stance: Literal["supports", "disputes", "mentions"] = "supports"
+    # The facts besides the name that agree (ADR-059); two are needed unless it only
+    # mentions the person.
+    agreeing: list[str] = []
 
 
 class CorrectionIn(Schema):
@@ -156,10 +168,20 @@ def _attach(project, claim: Assertion, items: list[EvidenceIn], user) -> int:
         saved = BasketItem.objects.filter(project=project, pk=item.basket_item_id).first()
         if saved is None:
             raise HttpError(422, "That saved item isn't in this project's Research Basket.")
+        agreeing: list[str] = []
+        if item.stance != "mentions":
+            try:
+                agreeing = check_agreeing(item.agreeing)
+            except ValueError as exc:
+                raise HttpError(422, str(exc)) from exc
         _, created = AssertionEvidence.objects.get_or_create(
             assertion=claim,
             basket_item=saved,
-            defaults={"note": item.note.strip()[:2000], "stance": item.stance},
+            defaults={
+                "note": item.note.strip()[:2000],
+                "stance": item.stance,
+                "agreeing": agreeing,
+            },
         )
         if created:
             added += 1
@@ -199,6 +221,81 @@ def add_evidence(request: HttpRequest, project_id: UUID, claim_id: UUID, payload
     claim = get_object_or_404(Assertion, pk=claim_id, project=project)
     added = _attach(project, claim, [payload], request.user)
     return Status(201, {"added": added})
+
+
+def _relatives(project, person: Person) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {"father": [], "mother": [], "spouse": [], "child": []}
+    links = (
+        Relationship.objects.filter(project=project)
+        .filter(Q(person=person) | Q(relative=person))
+        .select_related("person", "relative")
+    )
+    for r in links:
+        if r.kind == RelationKind.PARENT and r.relative_id == person.id:
+            role = {"M": "father", "F": "mother"}.get(r.person.sex)
+            for key in [role] if role else ["father", "mother"]:
+                out[key].append(r.person.name)
+        elif r.kind == RelationKind.PARENT:
+            out["child"].append(r.relative.name)
+        else:
+            out["spouse"].append((r.relative if r.person_id == person.id else r.person).name)
+    return out
+
+
+@router.get("/projects/{project_id}/people/{person_id}/match")
+def match_record(
+    request: HttpRequest, project_id: UUID, person_id: UUID, basket_item_id: UUID
+) -> dict[str, Any]:
+    """Which facts besides the name seem to agree between a saved find and this person.
+    A suggestion from the record's words; the person linking it confirms each."""
+    from explorer.models import BasketItem
+
+    project = get_object_or_404(visible_projects(request.user), pk=project_id)
+    person = get_object_or_404(Person, pk=person_id, project=project)
+    item = get_object_or_404(BasketItem, pk=basket_item_id, project=project)
+    v = current_values(project, [person.id]).get(person.id, {})
+    facts = {k: a.value for k, a in v.items()}
+    snapshot = item.snapshot or {}
+    text = " ".join(
+        str(x)
+        for x in [item.title, item.note, *(snapshot.values() if isinstance(snapshot, dict) else [])]
+        if x
+    )
+    return {
+        "facts": MATCH_FACTS,
+        "suggested": suggest(facts, _relatives(project, person), text),
+        "needed": 2,
+        "note": "Suggested from the record's words. Tick only what you've checked.",
+    }
+
+
+class CopyIn(Schema):
+    copy_of: UUID | None = None
+
+
+@router.patch("/projects/{project_id}/evidence/{evidence_id}")
+def mark_copy(request: HttpRequest, project_id: UUID, evidence_id: UUID, payload: CopyIn):
+    """Mark evidence as a copy of the same original as another piece of evidence for the
+    same fact (or, with no `copy_of`, as standing alone). Copies count once."""
+    import uuid
+
+    project = get_object_or_404(editable_projects(request.user), pk=project_id)
+    e = get_object_or_404(AssertionEvidence, pk=evidence_id, assertion__project=project)
+    if payload.copy_of is None:
+        e.copy_group = None
+    else:
+        other = get_object_or_404(
+            AssertionEvidence, pk=payload.copy_of, assertion_id=e.assertion_id
+        )
+        if other.pk == e.pk:
+            raise HttpError(422, "Choose a different piece of evidence.")
+        if other.copy_group is None:
+            other.copy_group = uuid.uuid4()
+            other.save(update_fields=["copy_group", "updated_at"])
+        e.copy_group = other.copy_group
+    e.save(update_fields=["copy_group", "updated_at"])
+    audit(request.user, "evidence.copy", e, grouped=e.copy_group is not None)
+    return {"id": str(e.id), "copy_group": str(e.copy_group) if e.copy_group else None}
 
 
 @router.get("/projects/{project_id}/people/{person_id}/where-to-look")

@@ -11,6 +11,7 @@ from culture.api import router as culture_router
 from directory.api import router as directory_router
 from explorer.api import router as explorer_router
 from genealogy.api import router as genealogy_router
+from genealogy.research import router as research_router
 from interviews.api import router as interviews_router
 from interviews.stories import router as stories_router
 from lineages.api import router as lineages_router
@@ -26,6 +27,7 @@ api.add_router("", projects_router)
 api.add_router("", explorer_router)
 api.add_router("", archive_router)
 api.add_router("", genealogy_router)
+api.add_router("", research_router)
 api.add_router("", interviews_router)
 api.add_router("", stories_router)
 api.add_router("", timemap_router)

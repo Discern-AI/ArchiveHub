@@ -13,6 +13,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from accounts.models import User
 from assistant.evals.checks import grade
+from assistant.evals.family import build_family
 from assistant.providers import USER_MESSAGES, AnthropicProvider, FinalReply, ProviderError
 from assistant.tools import ToolKit
 from history.loader import load_all
@@ -42,10 +43,13 @@ class Command(BaseCommand):
             if not cases:
                 raise CommandError(f"No question with id {options['only']!r}.")
 
+        # Questions about a family tree are asked in a chat in the synthetic family's project.
+        family = build_family(user) if any(c.get("tree") for c in cases) else None
         report, failures = [], 0
         for case in cases:
+            project_id = family.id if case.get("tree") else None
             try:
-                answer, kit = asyncio.run(self.ask(case["question"], user))
+                answer, kit = asyncio.run(self.ask(case["question"], user, project_id))
             except ProviderError as exc:
                 raise CommandError(USER_MESSAGES.get(exc.kind, str(exc))) from exc
             sources = kit.cited_in(answer)
@@ -60,6 +64,7 @@ class Command(BaseCommand):
                 valid_numbers={c.n for c in kit.citations.values()},
                 cited_record_keys=record_keys,
                 source_urls={c.url for c in kit.citations.values() if c.url},
+                tools_used=set(kit.used),
             )
             passed = all(c.passed for c in checks)
             failures += not passed
@@ -74,6 +79,7 @@ class Command(BaseCommand):
                     "passed": passed,
                     "answer": answer,
                     "checked": kit.checked,
+                    "tools": kit.used,
                     "sources": sources,
                     "checks": [vars(c) for c in checks],
                 }
@@ -86,8 +92,8 @@ class Command(BaseCommand):
             )
             self.stdout.write(f"Report written to {options['report']}.")
 
-    async def ask(self, question: str, user) -> tuple[str, ToolKit]:
-        kit = ToolKit(user=user)
+    async def ask(self, question: str, user, project_id=None) -> tuple[str, ToolKit]:
+        kit = ToolKit(user=user, project_id=project_id)
         provider = AnthropicProvider()
         answer = ""
         async for event in provider.stream_reply([{"role": "user", "content": question}], kit):

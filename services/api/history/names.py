@@ -283,6 +283,11 @@ def variants(name: str) -> dict:
     out: dict = {"name": " ".join(parts)}
     if len(parts) > 1:
         out["given"] = given_forms(parts[0])
+    else:
+        # One word alone may be a first name as written (Gulielmus, Jno, Polly).
+        alone = given_forms(parts[0])
+        if alone["stands_for"]:
+            out["given"] = alone
     out["surname"] = {
         "name": surname,
         "spellings": spellings(surname),

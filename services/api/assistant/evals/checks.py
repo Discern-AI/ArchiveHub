@@ -38,6 +38,7 @@ def grade(
     valid_numbers: set[int],
     cited_record_keys: set[str],
     source_urls: set[str],
+    tools_used: frozenset[str] | set[str] = frozenset(),
 ) -> list[Check]:
     """Grade one answer. `valid_numbers` are the citation numbers tools actually returned."""
     checks: list[Check] = []
@@ -67,6 +68,9 @@ def grade(
 
     if case.get("must_suggest_next_steps"):
         checks.append(Check("suggests next steps", bool(NEXT_STEPS.search(answer))))
+
+    for tool in case.get("must_use_tools", []):
+        checks.append(Check(f"worked it out with {tool}", tool in tools_used))
 
     for key in case.get("must_cite_records", []):
         checks.append(Check(f"cites {key}", key in cited_record_keys))

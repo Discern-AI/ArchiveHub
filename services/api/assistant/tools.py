@@ -570,6 +570,7 @@ class ToolKit:
     project_id: Any = None  # the chat's project, if it has one
     citations: dict[tuple[str, str], Citation] = field(default_factory=dict)
     checked: list[dict[str, str]] = field(default_factory=list)
+    used: list[str] = field(default_factory=list)  # tool names, in order, for the evals
     # Questions where sources disagree, so the UI can offer "Compare sources".
     disputes: list[dict[str, str]] = field(default_factory=list)
 
@@ -972,6 +973,7 @@ class ToolKit:
         spec = {n: m for n, _, m in TOOL_SPECS}.get(name)
         if spec is None:
             return json.dumps({"error": f"Unknown tool {name}"}), True
+        self.used.append(name)
         try:
             args = spec.model_validate(tool_input)
         except ValidationError as exc:

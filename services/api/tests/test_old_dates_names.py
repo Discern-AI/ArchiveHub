@@ -174,3 +174,10 @@ def test_assistant_tools():
     assert not err and "error" in json.loads(content)
     content, err = kit.run("name_variants", {"name": "Polly Smith"})
     assert not err and json.loads(content)["given"]["stands_for"] == ["Mary"]
+
+
+def test_a_first_name_alone_is_read_as_one():
+    from history.names import variants
+
+    assert variants("Gulielmus")["given"]["stands_for"] == ["William"]
+    assert "given" not in variants("Ashcraft")

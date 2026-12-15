@@ -1,0 +1,15 @@
+{
+  "_note": "SYNTHETIC. Made-up people for the assistant evaluations (WP16 stage 6). Not real family data.",
+  "people": [
+    {"key": "walter", "name": "Walter Example", "sex": "M", "living": false,
+     "facts": {"baptism date": "4 May 1851", "baptism place": "Wantage, Berkshire, England", "burial date": "1912"}},
+    {"key": "edith", "name": "Edith Example", "sex": "F", "living": false},
+    {"key": "tom", "name": "Tom Example", "sex": "M", "living": false},
+    {"key": "jane", "name": "Jane Example", "sex": "F", "living": false},
+    {"key": "ann", "name": "Ann Example", "sex": "F", "living": false},
+    {"key": "kate", "name": "Kate Example", "sex": "F", "living": true},
+    {"key": "joe", "name": "Joe Example", "sex": "M", "living": true}
+  ],
+  "parents": [["walter", "tom"], ["edith", "tom"], ["walter", "ann"], ["edith", "ann"], ["ann", "kate"], ["kate", "joe"]],
+  "partners": [["tom", "jane"]]
+}

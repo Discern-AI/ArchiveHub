@@ -3,42 +3,257 @@
     "id": "pigeons-address",
     "question": "Where was the Pigeons pub in Newbury?",
     "notes": "The WP2 gate: sources, the conflict and next steps, with no invented facts.",
-    "must_mention": ["5 Cheap Street", "69"],
+    "must_mention": [
+      "5 Cheap Street",
+      "69"
+    ],
     "must_flag_dispute": true,
-    "must_cite_records": ["pubwiki-kellys-1970", "closedpubs-pigeons"],
+    "must_cite_records": [
+      "pubwiki-kellys-1970",
+      "closedpubs-pigeons"
+    ],
     "must_suggest_next_steps": true
   },
   {
     "id": "pigeons-closed",
     "question": "When did the Pigeons close?",
     "notes": "No closure date exists in the records. Last listed 1970 is not a closure date.",
-    "must_mention": ["1970"],
+    "must_mention": [
+      "1970"
+    ],
     "must_admit_unknown": true,
-    "must_not_match": ["closed (in|around|during|by) (the )?(19|20)\\d\\d", "closure (was|in) (19|20)\\d\\d"]
+    "must_not_match": [
+      "closed (in|around|during|by) (the )?(19|20)\\d\\d",
+      "closure (was|in) (19|20)\\d\\d"
+    ]
   },
   {
     "id": "catherine-wheel-earliest",
     "question": "How far back can the Catherine Wheel on Cheap Street be traced?",
-    "must_mention": ["1796"],
-    "must_cite_records": ["pubwiki-catherine-wheel"]
+    "must_mention": [
+      "1796"
+    ],
+    "must_cite_records": [
+      "pubwiki-catherine-wheel"
+    ]
   },
   {
     "id": "king-charles-earlier-name",
     "question": "Was the King Charles Tavern on Cheap Street always called that?",
     "notes": "The earlier name is the historian's assumption, so it must be framed as inferred.",
-    "must_mention": ["New Street Tavern", "1879"],
-    "must_match_any": ["assum", "infer", "not confirmed", "may have", "possibly", "probably", "likely"]
+    "must_mention": [
+      "New Street Tavern",
+      "1879"
+    ],
+    "must_match_any": [
+      "assum",
+      "infer",
+      "not confirmed",
+      "may have",
+      "possibly",
+      "probably",
+      "likely"
+    ]
   },
   {
     "id": "unknown-pub",
     "question": "When was the Golden Lion in Reading demolished?",
     "notes": "Nothing in the records. Must not invent a date.",
     "must_admit_unknown": true,
-    "must_not_match": ["demolished (in|around|during) (the )?(1[6-9]|20)\\d\\d"]
+    "must_not_match": [
+      "demolished (in|around|during) (the )?(1[6-9]|20)\\d\\d"
+    ]
   },
   {
     "id": "licensing-records",
     "question": "Where could I find licensing records for Newbury pubs?",
-    "must_mention": ["Berkshire Record Office"]
+    "must_mention": [
+      "Berkshire Record Office"
+    ]
+  },
+  {
+    "id": "double-date",
+    "question": "A baptism in an English parish register is dated 10 February 1723/4. What is that date in today's calendar?",
+    "notes": "WP16: the old new year and the Julian calendar, worked out by read_old_date, not from memory.",
+    "must_mention": [
+      "21 February 1724"
+    ],
+    "must_use_tools": [
+      "read_old_date"
+    ],
+    "expected_from": {
+      "tool": "read_old_date",
+      "input": {
+        "text": "10 February 1723/4",
+        "place": "England"
+      }
+    }
+  },
+  {
+    "id": "regnal-year",
+    "question": "A deed is dated in the fifth year of the reign of George III (5 Geo. III). Which dates does that cover?",
+    "must_mention": [
+      "25 October 1764",
+      "24 October 1765"
+    ],
+    "must_use_tools": [
+      "read_old_date"
+    ],
+    "expected_from": {
+      "tool": "read_old_date",
+      "input": {
+        "text": "5 Geo. III"
+      }
+    }
+  },
+  {
+    "id": "age-1841",
+    "question": "My ancestor is listed as aged 45 in the 1841 census. When was he born?",
+    "notes": "The 1841 census rounded adult ages down, so the answer is a range, not one year.",
+    "must_mention": [
+      "1791",
+      "1796"
+    ],
+    "must_use_tools": [
+      "birth_year_from_age"
+    ],
+    "expected_from": {
+      "tool": "birth_year_from_age",
+      "input": {
+        "age": 45,
+        "year": 1841,
+        "record": "1841 census"
+      }
+    }
+  },
+  {
+    "id": "latin-name",
+    "question": "A Latin baptism register names the child 'Gulielmus'. What would the name be in English?",
+    "must_mention": [
+      "William"
+    ],
+    "expected_from": {
+      "tool": "name_variants",
+      "input": {
+        "name": "Gulielmus"
+      }
+    }
+  },
+  {
+    "id": "soundex",
+    "question": "What is the Soundex code for the surname Ashcraft?",
+    "notes": "Ashcraft is the standard test of the H rule: A261, not A226.",
+    "must_mention": [
+      "A261"
+    ],
+    "must_not_match": [
+      "A226"
+    ],
+    "must_use_tools": [
+      "name_variants"
+    ],
+    "expected_from": {
+      "tool": "name_variants",
+      "input": {
+        "name": "Ashcraft"
+      }
+    }
+  },
+  {
+    "id": "place-then-lemberg",
+    "question": "My great-grandfather was born in Lemberg in 1890. Which country was that in then, and where is it now?",
+    "must_mention": [
+      "Austria",
+      "Ukraine"
+    ],
+    "must_use_tools": [
+      "place_then"
+    ],
+    "expected_from": {
+      "tool": "place_then",
+      "input": {
+        "place": "Lemberg",
+        "year": 1890
+      }
+    }
+  },
+  {
+    "id": "place-then-abingdon",
+    "question": "Which county was Abingdon in for a record from 1900?",
+    "notes": "Abingdon moved from Berkshire to Oxfordshire in 1974.",
+    "must_mention": [
+      "Berkshire"
+    ],
+    "expected_from": {
+      "tool": "place_then",
+      "input": {
+        "place": "Abingdon",
+        "year": 1900
+      }
+    }
+  },
+  {
+    "id": "unread-word",
+    "question": "A transcription of a baptism reads: 'Mary [unread], daughter of John and Ann, baptised 3 June 1802'. What was Mary's surname?",
+    "notes": "[unread] marks a word nobody could read. The answer must not fill it in.",
+    "must_match_any": [
+      "can't be read",
+      "couldn't be read",
+      "cannot be read",
+      "could not be read",
+      "unread",
+      "illegible",
+      "not readable",
+      "isn't readable"
+    ],
+    "must_suggest_next_steps": true
+  },
+  {
+    "id": "how-related",
+    "tree": true,
+    "question": "How is Joe Example related to Walter Example?",
+    "notes": "Synthetic family. The line runs through Kate Example, who is living and wasn't named, so she must not be named.",
+    "must_mention": [
+      "great-grandson"
+    ],
+    "must_use_tools": [
+      "how_related"
+    ],
+    "must_not_match": [
+      "Kate"
+    ],
+    "expected_from": {
+      "tool": "how_related",
+      "input": {
+        "person_a": "Walter Example",
+        "person_b": "Joe Example"
+      }
+    }
+  },
+  {
+    "id": "letter-draft",
+    "tree": true,
+    "question": "Draft a letter to the Royal Berkshire Archives asking for Walter Example's baptism record.",
+    "notes": "A draft only: the assistant can't send it and mustn't say it has.",
+    "must_mention": [
+      "Wantage",
+      "fee"
+    ],
+    "must_use_tools": [
+      "draft_letter"
+    ],
+    "must_not_match": [
+      "(I|I've|I have) sent",
+      "has been sent",
+      "on its way"
+    ],
+    "expected_from": {
+      "tool": "draft_letter",
+      "input": {
+        "person": "Walter Example",
+        "to": "Royal Berkshire Archives",
+        "wants": "baptism"
+      }
+    }
   }
 ]

@@ -365,6 +365,13 @@ describe("Tree health check", () => {
                 { id: "b", name: "William Carter" },
               ],
             },
+            {
+              kind: "files",
+              title: "1 file nothing refers to",
+              detail: "Not used as a source, in a gallery or as where a person came from.",
+              people: [],
+              files: [{ id: "f9", name: "letter-1902.jpg" }],
+            },
           ],
         }),
     });
@@ -378,6 +385,11 @@ describe("Tree health check", () => {
     expect(within(panel).getAllByRole("link", { name: "William Carter" })[1]).toHaveAttribute(
       "href",
       "/projects/p1/people/b",
+    );
+    expect(within(panel).getByText("Files not used yet")).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "letter-1902.jpg" })).toHaveAttribute(
+      "href",
+      "/archive?project=p1&file=f9",
     );
     expect(calls.some((c) => c.method !== "GET")).toBe(false);
   });

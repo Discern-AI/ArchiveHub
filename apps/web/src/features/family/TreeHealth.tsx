@@ -5,10 +5,11 @@ import { Link } from "react-router";
 import { request } from "../../lib/api";
 
 interface Finding {
-  kind: "dates" | "parents" | "duplicates" | "branches" | "gaps";
+  kind: "dates" | "parents" | "duplicates" | "branches" | "gaps" | "sources" | "files";
   title: string;
   detail: string;
   people: { id: string; name: string }[];
+  files?: { id: string; name: string }[];
 }
 
 interface Health {
@@ -24,6 +25,8 @@ const KIND: Record<Finding["kind"], string> = {
   duplicates: "Possibly the same person",
   branches: "Separate branches",
   gaps: "Missing dates",
+  sources: "Dates with no source",
+  files: "Files not used yet",
 };
 
 export function TreeHealth({ projectId }: { projectId: string }) {
@@ -73,6 +76,11 @@ export function TreeHealth({ projectId }: { projectId: string }) {
                     {f.people.map((p) => (
                       <Link key={p.id} to={`/projects/${projectId}/people/${p.id}`}>
                         {p.name}
+                      </Link>
+                    ))}
+                    {(f.files ?? []).map((file) => (
+                      <Link key={file.id} to={`/archive?project=${projectId}&file=${file.id}`}>
+                        {file.name}
                       </Link>
                     ))}
                     {f.kind === "duplicates" && f.people.length === 2 && (

@@ -5,6 +5,7 @@ import { api, archiveApi, type PersonBrief } from "../../lib/api";
 import { AnswerEvidence } from "./AnswerEvidence";
 import { ChangeHistory } from "./ChangeHistory";
 import { FamilyPlaces } from "./FamilyPlaces";
+import { HowRelated } from "./HowRelated";
 import { PersonGallery } from "./Gallery";
 import { LifeStoryView } from "./LifeStory";
 import { MergePanel, RemovePanel } from "./MergeAndRemove";
@@ -389,6 +390,9 @@ export function PersonPage() {
             <ResearchLog key={personId} projectId={projectId} personId={personId} name={p.name} />
           )}
           {projectId && personId && <WhereToLook projectId={projectId} personId={personId} />}
+          {projectId && personId && (
+            <HowRelated key={personId} projectId={projectId} personId={personId} name={p.name} />
+          )}
           {projectId && personId && !p.living && (
             <details className="rounded-lg border border-line bg-surface p-3">
               <summary className="min-h-11 cursor-pointer py-2 font-medium">Order records</summary>

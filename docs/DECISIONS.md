@@ -400,3 +400,13 @@ The owner asked (14 Dec 2026) for help with old dates and name variants (WP16 st
 - **Names.** Soundex and Daitch–Mokotoff codes (the Daitch–Mokotoff rule table is adapted from genealogy-mcp, MIT, credited in `history/data/THIRD_PARTY.md`; both are checked against published examples). Our own tables give the Latin forms of English first names in parish registers (with case endings, so "filius Johannis" reads), pet names and clerks' abbreviations. Surname spellings come from common changes and are labelled as suggestions.
 - **Kept separate from explanations.** The glossary (explain_term) still explains what the terms mean, from cited sources; these tools only do the arithmetic. They run on our server and send nothing anywhere. The assistant is told to use them rather than work dates out itself.
 
+## ADR-061 — Relationships are worked out from the tree's links, and the tree checks look for missing sources
+
+**Status:** Accepted (2026-12-15)
+
+The owner asked (14 Dec 2026) for "How are we related?" and more tree checks (WP16 stage 5).
+- **Worked out, not guessed.** A relationship comes only from the parent and partner links recorded in the tree, so it is only as sure as those links, and the page says so. Blood relationships come from the nearest ancestors two people share: parent and grandparent, aunt and great-aunt, niece, first and second cousins and how many times removed, and half-siblings where only one parent is shared. Relationships by marriage cover partners, in-laws, step-parents and step-children, and "aunt by marriage". When two people are linked in more than one way (cousins on two lines), every way is listed, closest first. Nothing in the tree is changed.
+- **The line is shown.** Each answer lists the people between the two, as links, and names the shared ancestors.
+- **Living people stay private.** The page shows the line only to people who can see the project. The assistant's `how_related` tool names a living person on the line only if the user named them; anyone else living is "a living relative", and they are left out of the list when a name matches more than one person.
+- **Two more tree checks.** "Dates with no source" lists people whose birth, baptism, death or burial date is only backed by an imported tree file (ADR-059: a tree file isn't a source), so every import now shows this until sources are added. "Files not used yet" lists project files that aren't evidence for anything, in a gallery or where a person came from. Both are things to look at, not errors.
+

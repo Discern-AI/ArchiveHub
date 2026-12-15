@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "sharing",
     "directory",
     "billing",
+    "aiconnect",
 ]
 
 MIDDLEWARE = [

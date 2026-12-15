@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import include, path
 
+from aiconnect.server import mcp
 from assistant.views import stream_chat_reply
 from publishing import views as public
 
@@ -11,6 +12,8 @@ urlpatterns = [
     path("_allauth/", include("allauth.headless.urls")),
     # Streaming lives outside Ninja: it's an async server-sent-events view.
     path("api/v1/chats/<uuid:chat_id>/stream", stream_chat_reply, name="chat-stream"),
+    # A person's own AI tool connects here with a connection key (read-only, ADR-063).
+    path("api/v1/mcp", mcp, name="mcp"),
     path("api/v1/", api.urls),
     # Public homepages, rendered on the server.
     path("h/<slug:slug>/", public.homepage, name="homepage"),

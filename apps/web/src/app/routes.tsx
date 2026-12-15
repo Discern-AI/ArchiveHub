@@ -7,6 +7,7 @@ import { NewProjectPage } from "../features/projects/NewProjectPage";
 import { ProjectPage } from "../features/projects/ProjectPage";
 import { ComingSoon } from "../components/ComingSoon";
 import { ArchivePage } from "../features/archive/ArchivePage";
+import { ConnectPage } from "../features/projects/ConnectPage";
 import { FamilyPage, PersonPage } from "../features/family/FamilyPages";
 import { LifelinePage } from "../features/lifeline/LifelinePage";
 import { FamilyGalleryPage } from "../features/family/Gallery";
@@ -82,6 +83,7 @@ export function AppRoutes() {
           <Route path="archive" element={<ArchivePage />} />
           <Route path="projects/:projectId/people" element={<FamilyPage />} />
           <Route path="projects/:projectId/stories" element={<StoriesPage />} />
+          <Route path="projects/:projectId/connect" element={<ConnectPage />} />
           <Route path="projects/:projectId/lifeline" element={<LifelinePage />} />
           <Route path="projects/:projectId/gallery" element={<FamilyGalleryPage />} />
           <Route path="projects/:projectId/people/:personId/report" element={<LifeReportPage />} />

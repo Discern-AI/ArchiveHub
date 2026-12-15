@@ -3,6 +3,7 @@ from django.middleware.csrf import get_token
 from ninja import NinjaAPI
 from ninja.security import django_auth
 
+from aiconnect.api import router as aiconnect_router
 from archive.api import router as archive_router
 from billing.api import router as billing_router
 from community.api import router as community_router
@@ -42,6 +43,7 @@ api.add_router("", communities_router)
 api.add_router("", directory_router)
 api.add_router("", billing_router)
 api.add_router("", sharing_router)
+api.add_router("", aiconnect_router)
 
 
 @api.get("/health", auth=None)

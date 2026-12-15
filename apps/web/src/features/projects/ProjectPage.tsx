@@ -80,6 +80,9 @@ export function ProjectPage() {
           <Link to={`/projects/${p.id}/stories`} className="flex min-h-11 items-center font-medium">
             Stories from relatives
           </Link>
+          <Link to={`/projects/${p.id}/connect`} className="flex min-h-11 items-center font-medium">
+            Connect your own AI tool
+          </Link>
         </section>
       </div>
 

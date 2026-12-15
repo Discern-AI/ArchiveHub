@@ -14,9 +14,10 @@ from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 
 from core.models import audit
-from history.models import Person
+from history.models import LivingStatus, Person
 from projects.permissions import editable_projects, visible_projects
 
+from .letters import WANTS, about_person, compose, recipients
 from .models import ResearchLogEntry, SearchResult
 
 router = Router()
@@ -123,3 +124,44 @@ def log_assistant_search(
         found=count or None, url=url[:500], searched_on=timezone.localdate(),
         by=user, by_assistant=True,
     )  # fmt: skip
+
+
+def _person_who_died(request: HttpRequest, project_id: UUID, person_id: UUID):
+    project = get_object_or_404(visible_projects(request.user), pk=project_id)
+    person = get_object_or_404(Person, pk=person_id, project=project)
+    if person.living_status != LivingStatus.DECEASED:
+        raise HttpError(
+            422, "This person may be living, so ArchiveHub won't draft a letter about them."
+        )
+    return project, person
+
+
+@router.get("/projects/{project_id}/people/{person_id}/letter")
+def letter_options(request: HttpRequest, project_id: UUID, person_id: UUID) -> dict[str, Any]:
+    """What a letter about this person could ask for, and archives it could go to."""
+    project, person = _person_who_died(request, project_id, person_id)
+    about = about_person(project, person)
+    return {
+        "wants": [{"key": k, "label": v[0]} for k, v in WANTS.items()],
+        "to": recipients(about.places),
+    }
+
+
+class LetterIn(Schema):
+    to: str = ""
+    wants: str
+    details: str = ""
+
+
+@router.post("/projects/{project_id}/people/{person_id}/letter")
+def draft_letter(
+    request: HttpRequest, project_id: UUID, person_id: UUID, payload: LetterIn
+) -> dict[str, Any]:
+    """A draft for the person to edit and send. Nothing is sent or saved."""
+    project, person = _person_who_died(request, project_id, person_id)
+    try:
+        return compose(
+            about_person(project, person), payload.to[:200], payload.wants, payload.details[:2000]
+        )
+    except ValueError as exc:
+        raise HttpError(422, str(exc)) from exc

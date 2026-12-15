@@ -6,6 +6,7 @@ import { AnswerEvidence } from "./AnswerEvidence";
 import { ChangeHistory } from "./ChangeHistory";
 import { FamilyPlaces } from "./FamilyPlaces";
 import { HowRelated } from "./HowRelated";
+import { LetterDraft } from "./LetterDraft";
 import { PersonGallery } from "./Gallery";
 import { LifeStoryView } from "./LifeStory";
 import { MergePanel, RemovePanel } from "./MergeAndRemove";
@@ -392,6 +393,9 @@ export function PersonPage() {
           {projectId && personId && <WhereToLook projectId={projectId} personId={personId} />}
           {projectId && personId && (
             <HowRelated key={personId} projectId={projectId} personId={personId} name={p.name} />
+          )}
+          {projectId && personId && !p.living && (
+            <LetterDraft key={personId} projectId={projectId} personId={personId} />
           )}
           {projectId && personId && !p.living && (
             <details className="rounded-lg border border-line bg-surface p-3">

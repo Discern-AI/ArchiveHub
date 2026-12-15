@@ -173,6 +173,16 @@ class PlaceThenInput(_Input):
     year: int = Field(ge=1000, le=2100)
 
 
+class DraftLetterInput(_Input):
+    person: str = Field(min_length=1, max_length=200)
+    to: str = Field(default="", max_length=200, description="The archive or office")
+    wants: str = Field(
+        description="baptism, marriage, burial, will, parish, poor-law, school, work, "
+        "military, photo or general"
+    )
+    details: str = Field(default="", max_length=2000)
+
+
 class HowRelatedInput(_Input):
     person_a: str = Field(min_length=1, max_length=200)
     person_b: str = Field(min_length=1, max_length=200)
@@ -448,6 +458,16 @@ TOOL_SPECS.append(
 )
 TOOL_SPECS.append(
     (
+        "draft_letter",
+        "Draft a letter or email to an archive or record office asking about a person in "
+        "the user's tree who has died: who they were, what's known, what has already been "
+        "searched (from the research log), and a question about fees. Only a draft: the "
+        "user edits and sends it themselves.",
+        DraftLetterInput,
+    )
+)
+TOOL_SPECS.append(
+    (
         "place_then",
         "How a place was named and governed in a given year: the country, the province or "
         "county, the language records were kept in, how a record of the time would name it, "
@@ -502,6 +522,7 @@ TOOL_LABELS = {
     "birth_year_from_age": "Working out a birth year",
     "name_variants": "Finding forms of a name",
     "place_then": "Looking up a place as it was",
+    "draft_letter": "Drafting a letter",
     "how_related": "Working out a relationship",
 }
 
@@ -531,6 +552,16 @@ class Citation:
     label: str
     url: str
     source: str
+
+
+def _people_named(project, name: str) -> list:
+    """People in a tree with this name: an exact match, or up to six partial ones."""
+    from history.models import Person
+
+    people = list(Person.objects.filter(project=project, name__iexact=name.strip()))
+    if not people:
+        people = list(Person.objects.filter(project=project, name__icontains=name.strip())[:6])
+    return people
 
 
 @dataclass
@@ -1018,6 +1049,29 @@ class ToolKit:
 
         return variants(args.name)
 
+    def _draft_letter(self, args: DraftLetterInput) -> dict[str, Any]:
+        from genealogy.letters import WANTS, about_person, compose
+        from history.models import LivingStatus
+        from projects.permissions import visible_projects
+
+        project = visible_projects(self.user).filter(pk=self.project_id).first()
+        if project is None:
+            return {"error": "This chat isn't in a project with a family tree."}
+        found = _people_named(project, args.person)
+        dead = [p for p in found if p.living_status == LivingStatus.DECEASED]
+        if not dead:
+            return {"error": f"No one who has died called “{args.person}” in this tree. "
+                    "Letters aren't drafted about people who may be living."}  # fmt: skip
+        if len(dead) > 1:
+            return {"error": f"More than one person matches “{args.person}”: ask which one.",
+                    "matches": [p.name for p in dead]}  # fmt: skip
+        if args.wants not in WANTS:
+            return {"error": "Unknown request.", "choices": list(WANTS)}
+        self.log("Searched", f"Drafted a letter to {args.to or 'an archive'}")
+        draft = compose(about_person(project, dead[0]), args.to, args.wants, args.details)
+        draft["note"] += " Show it to the user to edit and send; you can't send it."
+        return draft
+
     def _how_related(self, args: HowRelatedInput) -> dict[str, Any]:
         from genealogy.kinship import relationship
         from history.models import LivingStatus, Person
@@ -1027,15 +1081,7 @@ class ToolKit:
         if project is None:
             return {"error": "This chat isn't in a project with a family tree."}
 
-        def find(name: str):
-            people = list(Person.objects.filter(project=project, name__iexact=name.strip()))
-            if not people:
-                people = list(
-                    Person.objects.filter(project=project, name__icontains=name.strip())[:6]
-                )
-            return people
-
-        a, b = find(args.person_a), find(args.person_b)
+        a, b = _people_named(project, args.person_a), _people_named(project, args.person_b)
         for label, found in ((args.person_a, a), (args.person_b, b)):
             if not found:
                 return {"error": f"No one called “{label}” in this tree."}

@@ -12,10 +12,11 @@ import unicodedata
 from collections import defaultdict
 from typing import Any
 
-from history.models import LivingStatus, Person
+from archive.models import FileAsset
+from history.models import AssertionEvidence, LivingStatus, Person
 
 from .exporter import current_values
-from .models import RelationKind, Relationship
+from .models import GalleryItem, RelationKind, Relationship
 
 YOUNGEST_PARENT = 13
 OLDEST_MOTHER = 55
@@ -59,8 +60,9 @@ def check_tree(project) -> dict[str, Any]:
 
     findings: list[dict[str, Any]] = []
 
-    def add(kind: str, title: str, detail: str, ids) -> None:
-        findings.append({"kind": kind, "title": title, "detail": detail, "people": who(*ids)})
+    def add(kind: str, title: str, detail: str, ids, files=()) -> None:
+        findings.append({"kind": kind, "title": title, "detail": detail, "people": who(*ids),
+                         "files": [{"id": str(f.id), "name": f.name} for f in files]})  # fmt: skip
 
     # One person's own dates.
     for pid in people:
@@ -195,7 +197,51 @@ def check_tree(project) -> dict[str, Any]:
             no_dates[:10],
         )
 
-    order = {"dates": 0, "parents": 1, "duplicates": 2, "branches": 3, "gaps": 4}
+    # Dates with no source (WP16 stage 5): the imported tree file doesn't count.
+    dated = {
+        v[k].id: pid
+        for pid, v in values.items()
+        for k in ("birth date", "baptism date", "death date", "burial date")
+        if k in v
+    }
+    sourced = set(
+        AssertionEvidence.objects.filter(assertion_id__in=dated, stance="supports")
+        .exclude(file__kind="gedcom")
+        .values_list("assertion_id", flat=True)
+    )
+    unsourced = list(dict.fromkeys(pid for cid, pid in dated.items() if cid not in sourced))
+    if unsourced:
+        add(
+            "sources",
+            f"{len(unsourced)} people with dates but no source",
+            "Their birth, baptism, death or burial dates aren't backed by a record yet "
+            "(the imported tree file doesn't count). Back them from Facts and evidence.",
+            unsourced[:10],
+        )
+
+    # Files nobody refers to: not evidence, not in a gallery, not an imported tree.
+    used = (
+        set(
+            AssertionEvidence.objects.filter(file__project=project).values_list(
+                "file_id", flat=True
+            )
+        )
+        | set(GalleryItem.objects.filter(project=project).values_list("file_id", flat=True))
+        | {p.source_file_id for p in people.values() if p.source_file_id}
+    )
+    unused = list(FileAsset.objects.filter(project=project).exclude(id__in=used)[:500])
+    if unused:
+        add(
+            "files",
+            f"{len(unused)} files nothing refers to",
+            "Not used as evidence for a fact or shown in a gallery. They may be waiting to be "
+            "read, or may belong with someone in the tree.",
+            [],
+            unused[:10],
+        )
+
+    order = {"dates": 0, "parents": 1, "duplicates": 2, "branches": 3, "gaps": 4,
+             "sources": 5, "files": 6}  # fmt: skip
     findings.sort(key=lambda f: order[f["kind"]])
     return {
         "people": len(people),

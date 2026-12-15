@@ -168,6 +168,11 @@ class NameVariantsInput(_Input):
     name: str = Field(min_length=1, max_length=200)
 
 
+class HowRelatedInput(_Input):
+    person_a: str = Field(min_length=1, max_length=200)
+    person_b: str = Field(min_length=1, max_length=200)
+
+
 class ResearchLogInput(_Input):
     person: str = Field(default="", max_length=200)
 
@@ -447,6 +452,17 @@ TOOL_SPECS.append(
     )
 )
 
+TOOL_SPECS.append(
+    (
+        "how_related",
+        "How two people in the user's family tree are related (first cousin once removed, "
+        "great-aunt, sister-in-law), with the line between them, worked out from the "
+        "tree's parent and partner links. Gives what person_b is to person_a. Living "
+        "people on the line are not named. Only as sure as the tree's links.",
+        HowRelatedInput,
+    )
+)
+
 TOOL_LABELS = {
     "search_source_directory": "Searching the source directory",
     "search_records": "Searching records",
@@ -469,6 +485,7 @@ TOOL_LABELS = {
     "read_old_date": "Reading an old date",
     "birth_year_from_age": "Working out a birth year",
     "name_variants": "Finding forms of a name",
+    "how_related": "Working out a relationship",
 }
 
 
@@ -977,6 +994,51 @@ class ToolKit:
         from history.names import variants
 
         return variants(args.name)
+
+    def _how_related(self, args: HowRelatedInput) -> dict[str, Any]:
+        from genealogy.kinship import relationship
+        from history.models import LivingStatus, Person
+        from projects.permissions import visible_projects
+
+        project = visible_projects(self.user).filter(pk=self.project_id).first()
+        if project is None:
+            return {"error": "This chat isn't in a project with a family tree."}
+
+        def find(name: str):
+            people = list(Person.objects.filter(project=project, name__iexact=name.strip()))
+            if not people:
+                people = list(
+                    Person.objects.filter(project=project, name__icontains=name.strip())[:6]
+                )
+            return people
+
+        a, b = find(args.person_a), find(args.person_b)
+        for label, found in ((args.person_a, a), (args.person_b, b)):
+            if not found:
+                return {"error": f"No one called “{label}” in this tree."}
+            if len(found) > 1:
+                return {
+                    "error": f"More than one person matches “{label}”: ask which one.",
+                    "matches": [p.name for p in found if p.living_status == LivingStatus.DECEASED],
+                }
+        result = relationship(project, a[0].id, b[0].id)
+        people = {p.id: p for p in Person.objects.filter(project=project)}
+
+        def shown(pid) -> str:
+            p = people[pid]
+            if pid in (a[0].id, b[0].id) or p.living_status == LivingStatus.DECEASED:
+                return p.name
+            return "a living relative"
+
+        self.log("Searched", "The family tree's links")
+        return {
+            "summary": result["summary"],
+            "ways": [
+                {"relationship": w["term"], "line": [shown(x) for x in w["path"]]}
+                for w in result["ways"]
+            ],
+            "note": "Worked out from the tree's links; only as sure as those links.",
+        }
 
     def _research_log(self, args: ResearchLogInput) -> dict[str, Any]:
         from genealogy.models import ResearchLogEntry

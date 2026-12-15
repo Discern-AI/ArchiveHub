@@ -34,6 +34,7 @@ from .gallery import (
 )
 from .gallery import item_json as gallery_item_json
 from .health import check_tree
+from .kinship import relationship
 from .life_story import life_story
 from .lifeline import lifeline
 from .models import (
@@ -852,3 +853,33 @@ def my_explanations(request: HttpRequest) -> list[dict[str, Any]]:
         {"id": str(e.id), "term": e.term, "status": e.get_status_display(), "credit": e.credit}
         for e in Explanation.objects.filter(author=request.user)
     ]
+
+
+@router.get("/projects/{project_id}/relationship")
+def how_related(request: HttpRequest, project_id: UUID, a: UUID, b: UUID) -> dict[str, Any]:
+    """How B is related to A, by the links in this tree, with the path between them."""
+    project = get_object_or_404(visible_projects(request.user), pk=project_id)
+    try:
+        found = relationship(project, a, b)
+    except KeyError as exc:
+        raise HttpError(404, "Both people must be in this tree.") from exc
+    names = found.pop("people", {})
+
+    def person(pid) -> dict[str, str]:
+        return {"id": str(pid), "name": names.get(str(pid), "")}
+
+    return {
+        **found,
+        "ways": [
+            {
+                "kind": w["kind"],
+                "term": w["term"],
+                "summary": w["summary"],
+                "path": [person(x) for x in w["path"]],
+                "through": [person(x) for x in w.get("through", [])],
+            }
+            for w in found["ways"]
+        ],
+        "note": "Worked out from the parent and partner links in this tree, so it's only "
+        "as sure as those links.",
+    }

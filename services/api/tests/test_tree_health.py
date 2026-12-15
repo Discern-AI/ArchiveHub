@@ -48,7 +48,9 @@ def test_a_clean_family_has_no_findings(project):
     parent(project, dad, kid)
     parent(project, mum, kid)
     result = check_tree(project)
-    assert result["findings"] == [] and result["people"] == 3 and result["branches"] == 1
+    # Their dates have no source yet: that's the only thing to look at.
+    assert [f["kind"] for f in result["findings"]] == ["sources"]
+    assert result["people"] == 3 and result["branches"] == 1
 
 
 def test_date_and_parent_problems(project):
@@ -117,3 +119,38 @@ def test_endpoint_is_private_to_the_project(project, alice_client, bob_client):
         and "Nothing has been changed" in data["note"]
     )
     assert bob_client.get(url).status_code == 404
+
+
+def test_dates_with_no_source_and_files_nothing_refers_to(project):
+    from django.core.files.base import ContentFile
+
+    from archive.models import FileAsset
+    from explorer.models import BasketItem
+    from history.models import AssertionEvidence
+
+    def stored(name, kind="text"):
+        f = FileAsset(project=project, name=name, size=1, sha256="0", kind=kind,
+                      content_type="text/plain")  # fmt: skip
+        f.original.save(name, ContentFile(b"x"), save=False)
+        f.save()
+        return f
+
+    tree = stored("tree.ged", kind="gedcom")
+    letter = stored("letter.txt")
+    stored("unread.txt")
+    dad = person(project, "John Example", "M", 1850, 1910)
+    mum = person(project, "Mary Example", "F", 1852, 1920)
+    born = Assertion.objects.get(subject_id=dad.id, predicate="birth date")
+    died = Assertion.objects.get(subject_id=dad.id, predicate="death date")
+    # The tree file isn't a source; the letter and a saved record are.
+    AssertionEvidence.objects.create(assertion=born, file=tree, location="GEDCOM @I1@")
+    AssertionEvidence.objects.create(assertion=born, file=letter, location="p1")
+    saved = BasketItem.objects.create(project=project, connector="x", external_id="1",
+                                      title="Burial", storage="reference_only")  # fmt: skip
+    AssertionEvidence.objects.create(assertion=died, basket_item=saved)
+    mum.source_file = tree
+    mum.save()
+
+    found = {f["kind"]: f for f in check_tree(project)["findings"]}
+    assert [p["name"] for p in found["sources"]["people"]] == ["Mary Example"]
+    assert [f["name"] for f in found["files"]["files"]] == ["unread.txt"]

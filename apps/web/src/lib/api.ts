@@ -260,7 +260,11 @@ export interface PersonDetail extends PersonBrief {
       method: string;
       note: string;
       in_use: boolean;
+      strength?: Strength;
       evidence: {
+        id?: string;
+        copy_group?: string | null;
+        agreeing?: string[];
         title: string;
         url: string;
         what_it_says: string;
@@ -269,6 +273,15 @@ export interface PersonDetail extends PersonBrief {
       }[];
     }[];
   }[];
+}
+
+/** How well an answer is backed (genealogy/evidence.py). */
+export interface Strength {
+  level: "none" | "single" | "corroborated" | "contradicted";
+  label: string;
+  why: string;
+  independent: number;
+  disputing: number;
 }
 
 export async function uploadFile(

@@ -11,6 +11,7 @@ import { MergePanel, RemovePanel } from "./MergeAndRemove";
 import { OrderRecords } from "../lineages/OrderRecords";
 import { TreeChart } from "./TreeChart";
 import { TreeHealth } from "./TreeHealth";
+import { ResearchLog } from "./ResearchLog";
 import { WhereToLook } from "./WhereToLook";
 
 function PersonCard({
@@ -143,6 +144,13 @@ const STATUS_LABEL: Record<string, string> = {
   documented: "Documented",
   remembered: "Remembered",
   inferred: "Inferred",
+};
+
+const STRENGTH_STYLE: Record<string, string> = {
+  none: "bg-tint text-muted",
+  single: "bg-tint text-ink",
+  corroborated: "bg-accent text-white",
+  contradicted: "bg-warning text-white",
 };
 
 export function PersonPage() {
@@ -282,6 +290,15 @@ export function PersonPage() {
                             : ""}
                         {a.in_use ? ", used" : ""})
                       </span>
+                      {a.strength && (
+                        <span
+                          title={a.strength.why}
+                          className={`ml-1.5 rounded-full px-2 py-0.5 text-[13px] font-medium ${STRENGTH_STYLE[a.strength.level]}`}
+                        >
+                          {a.strength.label}
+                          <span className="sr-only">: {a.strength.why}</span>
+                        </span>
+                      )}
                       {a.note && <div className="text-sm font-normal text-muted">{a.note}</div>}
                       <AnswerEvidence
                         projectId={projectId!}
@@ -368,6 +385,9 @@ export function PersonPage() {
               </p>
             )}
           </form>
+          {projectId && personId && (
+            <ResearchLog key={personId} projectId={projectId} personId={personId} name={p.name} />
+          )}
           {projectId && personId && <WhereToLook projectId={projectId} personId={personId} />}
           {projectId && personId && !p.living && (
             <details className="rounded-lg border border-line bg-surface p-3">

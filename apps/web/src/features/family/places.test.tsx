@@ -256,9 +256,26 @@ describe("Evidence from saved finds", () => {
                   method: "user",
                   note: "",
                   in_use: true,
+                  strength: attached
+                    ? {
+                        level: "single",
+                        label: "One source",
+                        why: "One source",
+                        independent: 1,
+                        disputing: 0,
+                      }
+                    : {
+                        level: "none",
+                        label: "No source yet",
+                        why: "Nothing backs this yet",
+                        independent: 0,
+                        disputing: 0,
+                      },
                   evidence: attached
                     ? [
                         {
+                          id: "e1",
+                          agreeing: ["occupation", "place they lived"],
                           title: "The London Gazette, Issue 28538, Page 7207",
                           url: "https://www.thegazette.co.uk/London/issue/28538/page/7207",
                           what_it_says: "Named as a temporary postman.",
@@ -283,6 +300,13 @@ describe("Evidence from saved finds", () => {
             created_at: "",
           },
         ]),
+      "GET /api/v1/projects/p1/people/a/match": () =>
+        json({
+          facts: ["birth year or age", "birthplace", "place they lived", "occupation"],
+          suggested: ["occupation"],
+          needed: 2,
+          note: "Suggested from the record's words. Tick only what you've checked.",
+        }),
       "POST /api/v1/projects/p1/claims/c1/evidence": () => {
         attached = true;
         return json({ added: 1 }, 201);
@@ -292,7 +316,15 @@ describe("Evidence from saved finds", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Back this with a saved find" }),
     );
+    expect(screen.getByText("No source yet")).toBeInTheDocument();
     await userEvent.selectOptions(await screen.findByLabelText("Saved find"), "b1");
+    // The suggestion is ticked; one fact isn't enough to say it's them.
+    expect(await screen.findByRole("checkbox", { name: /occupation/ })).toBeChecked();
+    const add = screen.getByRole("button", { name: "Add as evidence" });
+    expect(add).toBeDisabled();
+    expect(screen.getByText(/A name alone isn't enough/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "place they lived" }));
+    expect(add).toBeEnabled();
     await userEvent.type(
       screen.getByLabelText("What it says (optional)"),
       "Named as a temporary postman.",
@@ -300,10 +332,15 @@ describe("Evidence from saved finds", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add as evidence" }));
     const evidence = await screen.findByRole("list", { name: "Evidence" });
     expect(within(evidence).getByRole("link", { name: /Issue 28538/ })).toBeInTheDocument();
+    expect(
+      within(evidence).getByText("Agrees on: occupation, place they lived"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("One source")).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({
       basket_item_id: "b1",
       note: "Named as a temporary postman.",
       stance: "supports",
+      agreeing: ["occupation", "place they lived"],
     });
   });
 });

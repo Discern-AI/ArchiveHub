@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from django.http import HttpRequest
@@ -6,10 +6,11 @@ from django.shortcuts import get_object_or_404
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 
+from assistant.openers import BY_KEY, OPENERS
 from core.models import audit
 
-from .models import Chat, Message, Project
-from .permissions import editable_projects, visible_chats, visible_projects
+from .models import Chat, Message, MessageRole, Project
+from .permissions import editable_projects, visible_chats, visible_projects, writable_chats
 
 router = Router()
 
@@ -161,6 +162,44 @@ def create_chat(request: HttpRequest, payload: ChatIn):
 @router.get("/chats/{chat_id}", response=ChatOut)
 def get_chat(request: HttpRequest, chat_id: UUID):
     return get_object_or_404(visible_chats(request.user), pk=chat_id)
+
+
+class OpenerOut(Schema):
+    key: str
+    label: str
+
+
+class OpenerIn(Schema):
+    key: str
+
+
+@router.get("/chat-openers", response=list[OpenerOut])
+def chat_openers(request: HttpRequest):
+    """The buttons a new chat can show. The page picks a few of them at random."""
+    return [{"key": o.key, "label": o.label} for o in OPENERS]
+
+
+@router.post("/chats/{chat_id}/opener", response={201: list[MessageOut]})
+def start_with_opener(request: HttpRequest, chat_id: UUID, payload: OpenerIn):
+    """Start an empty chat from a button: the button's words, then a fixed reply.
+
+    No model call and no credit: the reply is fixed text saying what to send next.
+    """
+    chat = get_object_or_404(writable_chats(request.user), pk=chat_id)
+    opener = BY_KEY.get(payload.key)
+    if opener is None:
+        raise HttpError(404, "That starting point doesn't exist.")
+    if Message.objects.filter(chat=chat).exists():
+        raise HttpError(409, "This conversation has already started.")
+    asked = Message.objects.create(chat=chat, role=MessageRole.USER, content=opener.prompt)
+    reply = Message.objects.create(chat=chat, role=MessageRole.ASSISTANT, content=opener.reply)
+    if reply.created_at <= asked.created_at:  # same clock tick: keep the order on replay
+        reply.created_at = asked.created_at + timedelta(microseconds=1)
+        reply.save(update_fields=["created_at"])
+    if not chat.title:
+        chat.title = opener.label
+        chat.save(update_fields=["title", "updated_at"])
+    return Status(201, [asked, reply])
 
 
 @router.get("/chats/{chat_id}/messages", response=list[MessageOut])

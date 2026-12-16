@@ -5,9 +5,7 @@
  */
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
 import { ApiError } from "../../lib/api";
-import { DatesAndNames } from "./DatesAndNames";
 import { explainApi, type Explained, type Src } from "../../lib/explain";
 import { Transcription } from "../../components/Transcription";
 
@@ -274,24 +272,5 @@ function OfferExplanation() {
         </form>
       )}
     </details>
-  );
-}
-
-export function ExplainPage() {
-  return (
-    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-4 px-4 py-8 sm:px-12">
-      <div>
-        <div className="text-[13px] font-semibold text-muted uppercase">Research</div>
-        <h1 className="m-0 font-serif text-[32px] font-semibold">Explain this record</h1>
-        <p className="mt-1 mb-0 text-muted">
-          Paste the wording of a record (a census line, a workhouse register entry, a will) to see
-          what it says, what its words meant at the time, what it may mean, and where to find out
-          more. Or open a file in your <Link to="/archive">Archive</Link> and choose &quot;Explain
-          this record&quot;.
-        </p>
-      </div>
-      <ExplainRecord />
-      <DatesAndNames />
-    </div>
   );
 }

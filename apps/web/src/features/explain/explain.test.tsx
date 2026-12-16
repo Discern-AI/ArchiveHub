@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { AppRoutes } from "../../app/routes";
+import { ExplainRecord } from "./ExplainRecord";
 import { installFetch, json } from "../../test/fakeServer";
 import { LifeAndTimes } from "./LifeAndTimes";
 
@@ -69,7 +70,32 @@ function renderAt(path: string) {
   );
 }
 
+function renderExplainer() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter>
+        <ExplainRecord />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
 describe("Explain this record", () => {
+  it("sends the old Explain page to the chat", async () => {
+    installFetch({
+      "GET /_allauth/browser/v1/auth/session": () => json({ data: { user: USER } }),
+      "GET /api/v1/projects": () => json([]),
+      "GET /api/v1/chats": () => json([]),
+      "GET /api/v1/chat-openers": () => json([]),
+    });
+    renderAt("/explain");
+    expect(
+      await screen.findByRole("heading", { name: "What would you like to do?" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Explain" })).toBeNull();
+  });
+
   it("shows the four layers, with the period warning, credit and sensitivity", async () => {
     const calls = installFetch({
       "GET /_allauth/browser/v1/auth/session": () => json({ data: { user: USER } }),
@@ -86,7 +112,7 @@ describe("Explain this record", () => {
           201,
         ),
     });
-    renderAt("/explain");
+    renderExplainer();
     await userEvent.type(
       await screen.findByLabelText("The record's wording"),
       "Mary Smith, a pauper, in the workhouse",

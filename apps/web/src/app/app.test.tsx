@@ -8,9 +8,22 @@ import { AppRoutes } from "./routes";
 
 const USER = { id: "u1", email: "alice@example.com", display: "alice" };
 const signedIn = { "GET /_allauth/browser/v1/auth/session": () => json({ data: { user: USER } }) };
+const OPENERS = [
+  "Explain an old record",
+  "Build my family tree",
+  "Find records about someone",
+  "Read an old date",
+  "A birth year from an age",
+  "Spellings of a name",
+  "A place as it was",
+  "How are we related?",
+  "Life in their time",
+  "Old money and words",
+].map((label, i) => ({ key: i === 0 ? "explain" : `k${i}`, label }));
 const emptyLists = {
   "GET /api/v1/projects": () => json([]),
   "GET /api/v1/chats": () => json([]),
+  "GET /api/v1/chat-openers": () => json(OPENERS),
 };
 
 function renderApp(path = "/chat") {
@@ -31,20 +44,70 @@ describe("ArchiveHub app", () => {
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
   });
 
-  it("shows the shell and the four starter prompts on a new chat", async () => {
+  it("shows eight of the starting points on a new chat", async () => {
     installFetch({ ...signedIn, ...emptyLists });
     renderApp("/chat");
-    expect(await screen.findByRole("heading", { name: "What are you working on?" })).toBeVisible();
-    for (const name of [
-      /Record your family or local history/,
-      /Research a person, place or event/,
-      /Are you a historian, archivist or blogger\?/,
-      /Is this for your business or services\?/,
-    ]) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
-    }
+    expect(
+      await screen.findByRole("heading", { name: "What would you like to do?" }),
+    ).toBeVisible();
+    const labels = OPENERS.map((o) => o.label);
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button").filter((b) => labels.includes(b.textContent ?? "")),
+      ).toHaveLength(8),
+    );
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Projects and chats" })).toBeInTheDocument();
+  });
+
+  it("starts a chat from a button with a fixed reply, then hides the buttons", async () => {
+    const calls = installFetch({
+      ...signedIn,
+      ...emptyLists,
+      "POST /api/v1/chats": () =>
+        json({ id: "c1", project_id: null, title: "", created_at: "", updated_at: "" }, 201),
+      "POST /api/v1/chats/c1/opener": () =>
+        json(
+          [
+            {
+              id: "m1",
+              role: "user",
+              content: "I'd like help understanding an old record.",
+              status: "complete",
+              created_at: "",
+            },
+            {
+              id: "m2",
+              role: "assistant",
+              content: "Paste in an old record and I'll explain it.",
+              status: "complete",
+              created_at: "",
+            },
+          ],
+          201,
+        ),
+    });
+    const user = userEvent.setup();
+    // Seed the order so the explain button is among the eight shown.
+    const random = Math.random;
+    Math.random = () => 0.5;
+    try {
+      renderApp("/chat");
+      const explain = await screen.findByRole("button", { name: "Explain an old record" });
+      Math.random = random;
+      await user.click(explain);
+    } finally {
+      Math.random = random;
+    }
+    expect(
+      await screen.findByText("Paste in an old record and I'll explain it."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("I'd like help understanding an old record.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "What would you like to do?" })).toBeNull();
+    expect(calls.find((c) => c.path === "/api/v1/chats/c1/opener")?.body).toEqual({
+      key: "explain",
+    });
+    expect(calls.some((c) => c.path.endsWith("/stream"))).toBe(false);
   });
 
   it("creates a chat, streams the reply and hides the starter prompts", async () => {
@@ -109,7 +172,7 @@ describe("ArchiveHub app", () => {
     const link = screen.getByRole("link", { name: "Kelly's 1970 (Pub Wiki)" });
     expect(link).toHaveAttribute("href", "https://pubwiki.co.uk/x");
     expect(link).toHaveAttribute("rel", "noreferrer");
-    expect(screen.queryByRole("heading", { name: "What are you working on?" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "What would you like to do?" })).toBeNull();
     expect(box).toHaveValue("");
 
     const stream = calls.find((c) => c.path === "/api/v1/chats/c1/stream")!;
@@ -157,7 +220,7 @@ describe("ArchiveHub app", () => {
     renderApp("/chat/c2");
     expect(await screen.findByText("Earlier answer")).toBeInTheDocument();
     expect(screen.getByText(/cut off/)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "What are you working on?" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "What would you like to do?" })).toBeNull();
   });
 
   it("creates a project and lists it", async () => {

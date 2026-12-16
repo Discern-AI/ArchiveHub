@@ -114,6 +114,12 @@ export interface Message {
   created_at: string;
 }
 
+/** A button on a new chat that starts it with a fixed reply (no AI, no credit). */
+export interface ChatOpener {
+  key: string;
+  label: string;
+}
+
 // --- Explorer, basket and evidence ----------------------------------------------
 
 export interface ExplorerSource {
@@ -356,6 +362,9 @@ export const api = {
     request<Chat>("POST", "/api/v1/chats", { project_id: projectId ?? null }),
   messages: (chatId: string) => request<Message[]>("GET", `/api/v1/chats/${chatId}/messages`),
   chat: (chatId: string) => request<Chat>("GET", `/api/v1/chats/${chatId}`),
+  chatOpeners: () => request<ChatOpener[]>("GET", "/api/v1/chat-openers"),
+  startWithOpener: (chatId: string, key: string) =>
+    request<Message[]>("POST", `/api/v1/chats/${chatId}/opener`, { key }),
 
   explorerSources: () => request<ExplorerSource[]>("GET", "/api/v1/explorer/sources"),
   explorerSearch: (key: string, q: string, cursor?: string | null) => {

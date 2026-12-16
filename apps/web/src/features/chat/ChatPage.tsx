@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { api, type Dispute, type Message } from "../../lib/api";
+import { api, type ChatOpener, type Dispute, type Message } from "../../lib/api";
 import { streamReply, type AttachedRecord } from "../../lib/chat";
 import type { FinishResult } from "../../lib/interview";
 import { InterviewBar } from "../interview/InterviewBar";
@@ -182,6 +182,24 @@ export function ChatPage() {
     }
   }
 
+  // A starter button: the button's words and a fixed reply, with no AI and no credit.
+  async function startFrom(opener: ChatOpener) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const id = await ensureChat();
+      const started = await api.startWithOpener(id, opener.key);
+      if (currentChat.current === id) setMessages(started);
+      qc.invalidateQueries({ queryKey: ["chats"] });
+      document.getElementById("composer")?.focus();
+    } catch (e) {
+      setError((e as Error).message || "That couldn't be started.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function compare(d: Dispute) {
     setDispute(d);
     setPanel("evidence");
@@ -217,7 +235,7 @@ export function ChatPage() {
         {history.isError && (
           <p className="mx-auto text-warning">Couldn't load this conversation.</p>
         )}
-        {showStarters && <StarterPrompts onPick={send} />}
+        {showStarters && <StarterPrompts onPick={(o) => void startFrom(o)} busy={busy} />}
         {(messages.length > 0 || interview.lines.length > 0) && (
           <MessageList
             messages={messages}

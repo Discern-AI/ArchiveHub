@@ -12,7 +12,6 @@ import { FamilyPage, PersonPage } from "../features/family/FamilyPages";
 import { LifelinePage } from "../features/lifeline/LifelinePage";
 import { FamilyGalleryPage } from "../features/family/Gallery";
 import { LifeReportPage } from "../features/family/LifeReport";
-import { ExplainPage } from "../features/explain/ExplainRecord";
 import { DesignerPage } from "../features/homepage/Designer";
 import { HomepagePage } from "../features/homepage/HomepagePage";
 import { PostEditorPage } from "../features/homepage/PostEditor";
@@ -87,7 +86,8 @@ export function AppRoutes() {
           <Route path="projects/:projectId/lifeline" element={<LifelinePage />} />
           <Route path="projects/:projectId/gallery" element={<FamilyGalleryPage />} />
           <Route path="projects/:projectId/people/:personId/report" element={<LifeReportPage />} />
-          <Route path="explain" element={<ExplainPage />} />
+          {/* Explaining records is part of the chat now; old links land there. */}
+          <Route path="explain" element={<Navigate to="/chat" replace />} />
           <Route path="lineages" element={<LineagesPage />} />
           <Route path="lineages/:type/:id" element={<LineagePage />} />
           <Route path="projects/:projectId/people/:personId" element={<PersonPage />} />

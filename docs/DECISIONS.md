@@ -438,3 +438,14 @@ The owner asked (16 Dec 2026) for "Explain" to be part of the chat rather than i
 - **Starter buttons.** A new chat shows eight of 17 starting points, in a random order each time, as two rows of four (four rows of two on a phone), drawn quietly so they don't compete with the message box. They go as soon as the conversation starts. The list and its wording live on the server (`assistant/openers.py`, `GET /api/v1/chat-openers`).
 - **No AI and no credit until the person types.** Picking a button saves two messages in the empty chat: the button's request as the person's message, then a fixed reply saying what to send next. The model's history has to start with a person's message, which is why the request is kept. The assistant sees both on the next turn. A button can only start an empty chat, in a chat the person may write to.
 - **The Explain page is gone.** The assistant already has every tool it used (explaining a record, old dates, a birth year from an age, places as they were, name spellings), so `/explain` now opens the chat and the top menu no longer lists it. "Explain this record" stays on files in the Archive, and the free date and place endpoints stay for other uses. The free forms for dates, places and names went with the page; in the chat those answers go through the assistant, which uses credit.
+
+## ADR-065 — Search and Lineages join the chat; the Archive sits with your profile; one Directory
+
+**Status:** Accepted (2026-12-16)
+
+The owner asked (16 Dec 2026) for Search and Lineages to be part of the chat like Explain (ADR-064), the Archive to be part of the profile, and the Directory and Enquiries to be one section with its own button in the top menu.
+- **The top menu is Map, Forums and Directory.**
+- **Search is the chat.** The assistant already searches the records, the connected sources, your own files and the source directory, and Open Explorer in the chat browses and saves results. The Search page is removed. An old search link (`/search?q=`) opens the chat with its words in the message box, not sent, so nothing runs or costs credit until the person sends it. Other pages that linked to Search now open the chat the same way.
+- **Lineages are in the chat.** The assistant has a new read-only `lineage` tool: the same records, gaps and hidden recent holders as the page, with a link to the full lineage page, which stays. The list page is removed; `/lineages` opens the chat. There are two new chat buttons, "Search the records" and "Who ran this place?".
+- **The Archive is reached from your account.** It's in the Account menu, and the Profile page starts with "Your Archive", listing each project's files. The Archive page itself is unchanged.
+- **One Directory.** Directory has three tabs: Find people and services, Your listings, and Enquiries (with how many are new). Enquiries moved to `/directory/enquiries`, and old `/enquiries` links redirect there.

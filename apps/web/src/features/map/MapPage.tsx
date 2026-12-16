@@ -851,7 +851,7 @@ export function MapPage() {
               ))}
               <p className="m-0 text-sm text-muted">
                 A missing pin doesn't mean nothing happened here, only that we don't hold a dated,
-                placed record of it yet. <Link to="/search">Search</Link> looks further.
+                placed record of it yet. <Link to="/chat">Ask in the chat</Link> to look further.
               </p>
             </>
           )}

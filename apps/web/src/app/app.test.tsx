@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -56,8 +56,23 @@ describe("ArchiveHub app", () => {
         screen.getAllByRole("button").filter((b) => labels.includes(b.textContent ?? "")),
       ).toHaveLength(8),
     );
-    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    const main = screen.getByRole("navigation", { name: "Main" });
+    expect(
+      within(main)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["Map", "Forums", "Directory"]);
     expect(screen.getByRole("navigation", { name: "Projects and chats" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Account" }));
+    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Enquiries" })).toBeNull();
+  });
+
+  it("hands an old search link to the chat, unsent", async () => {
+    const calls = installFetch({ ...signedIn, ...emptyLists });
+    renderApp("/search?q=Pigeons%20licensees");
+    expect(await screen.findByLabelText("Message ArchiveHub")).toHaveValue("Pigeons licensees");
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
   });
 
   it("starts a chat from a button with a fixed reply, then hides the buttons", async () => {

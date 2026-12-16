@@ -7,13 +7,16 @@ export function Composer({
   onSend,
   busy,
   onInterview,
+  initial = "",
 }: {
   onSend: (text: string) => void;
+  /** Text to start with, e.g. a question passed in from another page. Not sent until asked. */
+  initial?: string;
   busy: boolean;
   /** Opens the guided interview. */
   onInterview?: () => void;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
 
   const send = () => {
     const clean = text.trim();

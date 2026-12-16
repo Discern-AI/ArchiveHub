@@ -265,16 +265,68 @@ describe("Account", () => {
     });
   });
 
+  it("keeps listings and enquiries together in the Directory", async () => {
+    installFetch({
+      ...base,
+      "GET /api/v1/enquiries": () =>
+        json([
+          {
+            id: "e1",
+            subject: "The Pigeons",
+            with: "Bob",
+            role: "received",
+            unread: true,
+            status: "open",
+            last_message_at: "2026-12-01T10:00:00Z",
+            listing: { id: "l1", name: "Bob's talks" },
+          },
+        ]),
+    });
+    renderAt("/enquiries");
+    const tabs = await screen.findByRole("navigation", { name: "Directory" });
+    expect(await within(tabs).findByRole("link", { name: "Enquiries (1 new)" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(tabs).getByRole("link", { name: "Your listings" })).toHaveAttribute(
+      "href",
+      "/directory/mine",
+    );
+    expect(await screen.findByRole("link", { name: "The Pigeons" })).toHaveAttribute(
+      "href",
+      "/directory/enquiries/e1",
+    );
+    const main = screen.getByRole("navigation", { name: "Main" });
+    expect(within(main).getByRole("link", { name: "Directory" })).toBeInTheDocument();
+  });
+
   it("profile shows the public name and blocked people", async () => {
     const calls = installFetch({
       ...base,
       "GET /api/v1/forums": () => json(forums({ rules_accepted: true, public_name: "Alice M" })),
       "GET /api/v1/blocks": () => json([{ user_id: "u3", name: "Rude" }]),
+      "GET /api/v1/projects": () =>
+        json([
+          {
+            id: "p1",
+            title: "Smith family",
+            summary: "",
+            visibility: "private",
+            is_owner: true,
+            created_at: "",
+            updated_at: "",
+          },
+        ]),
       "DELETE /api/v1/blocks/u3": () => new Response(null, { status: 204 }),
     });
     renderAt("/profile");
     expect(await screen.findByDisplayValue("Alice M")).toBeInTheDocument();
     expect(screen.getByText(/is never shown to other members/)).toBeInTheDocument();
+    const archive = screen.getByRole("region", { name: "Archive" });
+    expect(within(archive).getByRole("link", { name: "Smith family" })).toHaveAttribute(
+      "href",
+      "/archive?project=p1",
+    );
     const blocked = screen.getByRole("region", { name: "Blocked" });
     await userEvent.click(within(blocked).getByRole("button", { name: "Unblock" }));
     expect(calls.some((c) => c.method === "DELETE" && c.path === "/api/v1/blocks/u3")).toBe(true);

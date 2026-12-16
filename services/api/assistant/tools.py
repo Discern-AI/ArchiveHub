@@ -173,6 +173,15 @@ class PlaceThenInput(_Input):
     year: int = Field(ge=1000, le=2100)
 
 
+class LineageInput(_Input):
+    place: str = Field(
+        default="",
+        max_length=200,
+        description="The pub, building, parish, school or town; empty lists what's recorded",
+    )
+    role: str = Field(default="", max_length=40, description="licensee, owner, vicar...")
+
+
 class DraftLetterInput(_Input):
     person: str = Field(min_length=1, max_length=200)
     to: str = Field(default="", max_length=200, description="The archive or office")
@@ -499,6 +508,19 @@ TOOL_SPECS.append(
     )
 )
 
+TOOL_SPECS.append(
+    (
+        "lineage",
+        "Who held a role at a place or organisation, one after another: a pub's licensees, "
+        "a house's owners or tenants, a parish's vicars, a school's headteachers, a town's "
+        "mayors. Each holder comes from a record, with its sources; years with nobody "
+        "recorded are gaps, not guesses; recent holders who may be living aren't named. "
+        "A holder who may be someone in the user's tree is only a suggestion. With no "
+        "place, lists the places and organisations that have lineages.",
+        LineageInput,
+    )
+)
+
 TOOL_LABELS = {
     "search_source_directory": "Searching the source directory",
     "search_records": "Searching records",
@@ -524,6 +546,7 @@ TOOL_LABELS = {
     "place_then": "Looking up a place as it was",
     "draft_letter": "Drafting a letter",
     "how_related": "Working out a relationship",
+    "lineage": "Looking up who held the role",
 }
 
 
@@ -1073,6 +1096,36 @@ class ToolKit:
         draft = compose(about_person(project, dead[0]), args.to, args.wants, args.details)
         draft["note"] += " Show it to the user to edit and send; you can't send it."
         return draft
+
+    def _lineage(self, args: LineageInput) -> dict[str, Any]:
+        from history.models import Organisation, Place
+        from lineages.succession import ROLES, lineage_subjects, succession
+
+        subjects = lineage_subjects(self.user)
+        if not args.place.strip():
+            return {"lineages": [{"name": s["name"], "roles": [r["label"] for r in s["roles"]]}
+                                 for s in subjects[:60]]}  # fmt: skip
+        want = args.place.strip().lower()
+        found = [s for s in subjects if want in s["name"].lower()] or [
+            s for s in subjects if s["name"].lower() in want
+        ]
+        if not found:
+            return {"error": f"No lineage is recorded for “{args.place}”.",
+                    "recorded": [s["name"] for s in subjects[:30]]}  # fmt: skip
+        if len(found) > 1:
+            return {"error": "More than one place matches: ask which one.",
+                    "matches": [s["name"] for s in found[:20]]}  # fmt: skip
+        s = found[0]
+        roles = [r["role"] for r in s["roles"]]
+        role = args.role.strip().lower().rstrip("s") or roles[0]
+        if role not in roles:
+            return {"error": f"No {ROLES.get(role, role).lower()} recorded at {s['name']}.",
+                    "roles": [r["label"] for r in s["roles"]]}  # fmt: skip
+        model = Organisation if s["type"] == "organisation" else Place
+        self.log("Searched", f"{ROLES[role]} of {s['name']}")
+        result = succession(self.user, model.objects.get(pk=s["id"]), role)
+        result["page"] = f"/lineages/{s['type']}/{s['id']}?role={role}"
+        return result
 
     def _how_related(self, args: HowRelatedInput) -> dict[str, Any]:
         from genealogy.kinship import relationship

@@ -5,11 +5,9 @@ import { signOut } from "../lib/auth";
 import { Sidebar } from "./Sidebar";
 
 const TOP_NAV = [
-  { to: "/search", label: "Search" },
   { to: "/map", label: "Map" },
-  { to: "/lineages", label: "Lineages" },
   { to: "/forums", label: "Forums" },
-  { to: "/archive", label: "Archive" },
+  { to: "/directory", label: "Directory" },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -61,8 +59,7 @@ function AccountMenu() {
           {[
             ["/homepage", "Homepage"],
             ["/profile", "Profile"],
-            ["/directory", "Directory"],
-            ["/enquiries", "Enquiries"],
+            ["/archive", "Archive"],
             ["/credits", "Credits"],
             ["/settings", "Settings"],
           ].map(([to, label]) => (

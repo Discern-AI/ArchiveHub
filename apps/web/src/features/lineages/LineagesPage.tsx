@@ -8,37 +8,6 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { lineageApi, type Holder } from "../../lib/lineages";
 
-export function LineagesPage() {
-  const subjects = useQuery({ queryKey: ["lineages"], queryFn: lineageApi.subjects });
-  return (
-    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-4 px-4 py-8 sm:px-12">
-      <div>
-        <div className="text-[13px] font-semibold text-muted uppercase">Research</div>
-        <h1 className="m-0 font-serif text-[32px] font-semibold">Lineages</h1>
-        <p className="mt-1 mb-0 text-muted">
-          Who held a role at a place, one after another: pub licensees, owners, tenants, vicars.
-          Each name comes from a record.
-        </p>
-      </div>
-      {subjects.isPending && <p className="text-muted">Loading…</p>}
-      {subjects.data?.length === 0 && <p>No lineages recorded yet.</p>}
-      <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {subjects.data?.map((s) => (
-          <li key={s.id} className="rounded-lg border border-line bg-surface p-3">
-            <Link to={`/lineages/${s.type}/${s.id}`} className="text-lg font-semibold">
-              {s.name}
-            </Link>
-            <span className="text-muted"> {s.kind && `· ${s.kind}`}</span>
-            <div className="text-sm text-muted">
-              {s.roles.map((r) => `${r.count} ${r.label.toLowerCase()}`).join(", ")}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function span(h: Holder) {
   const a = h.year_from ?? h.year_to;
   const b = h.year_to ?? h.year_from;
@@ -83,9 +52,7 @@ export function LineagePage() {
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-4 px-4 py-8 sm:px-12">
       <div>
-        <div className="text-[13px] font-semibold text-muted uppercase">
-          <Link to="/lineages">Lineages</Link>
-        </div>
+        <div className="text-[13px] font-semibold text-muted uppercase">Lineage</div>
         <h1 className="m-0 font-serif text-[32px] font-semibold">{d.subject.name}</h1>
       </div>
       {d.roles.length > 1 && (

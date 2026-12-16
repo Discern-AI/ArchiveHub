@@ -1,4 +1,5 @@
 /** Profile, credits and the moderators' queue. */
+import { api } from "../../lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -62,6 +63,29 @@ export function CreditsPage() {
   );
 }
 
+/** Your Archive is part of your profile: every file you've kept, by project. */
+function ArchiveCard() {
+  const projects = useQuery({ queryKey: ["projects"], queryFn: api.projects });
+  return (
+    <Card label="Archive">
+      <h2 className="m-0 text-lg font-semibold">Your Archive</h2>
+      <p className="m-0 text-muted">
+        Your trees, letters, photos, recordings and documents, private unless you share them.
+      </p>
+      <ul className="m-0 flex flex-col gap-1 pl-5">
+        <li>
+          <Link to="/archive">Open your Archive</Link>
+        </li>
+        {projects.data?.map((p) => (
+          <li key={p.id}>
+            <Link to={`/archive?project=${p.id}`}>{p.title}</Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function ProfilePage() {
   const session = useSession();
   const qc = useQueryClient();
@@ -82,6 +106,7 @@ export function ProfilePage() {
   const current = forums.data?.public_name ?? "";
   return (
     <Page title="Profile">
+      <ArchiveCard />
       <Card label="Public name">
         <h2 className="m-0 text-lg font-semibold">Your public name</h2>
         <p className="m-0 text-sm text-muted">
@@ -124,7 +149,7 @@ export function ProfilePage() {
             <Link to="/directory/mine">Your directory listings</Link>
           </li>
           <li>
-            <Link to="/enquiries">Your enquiries</Link>
+            <Link to="/directory/enquiries">Your enquiries</Link>
           </li>
           <li>
             <Link to="/credits">Credits</Link>

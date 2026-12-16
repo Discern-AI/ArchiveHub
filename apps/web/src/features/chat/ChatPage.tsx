@@ -47,6 +47,8 @@ export function ChatPage() {
     queryFn: () => api.chat(chatId!),
     enabled: !!chatId,
   });
+  // Another page can hand over a question (/chat?ask=...); it waits in the box until sent.
+  const ask = chatId ? "" : (searchParams.get("ask") ?? "").slice(0, 2000);
   const projectId = chat.data?.project_id ?? (chatId ? null : searchParams.get("project"));
 
   // Switching to another chat (or "New chat") resets the view.
@@ -269,7 +271,13 @@ export function ChatPage() {
           {interviewing ? (
             <InterviewBar interview={interview} />
           ) : (
-            <Composer onSend={send} busy={busy} onInterview={() => setStartOpen(true)} />
+            <Composer
+              key={ask}
+              initial={ask}
+              onSend={send}
+              busy={busy}
+              onInterview={() => setStartOpen(true)}
+            />
           )}
         </div>
       </div>

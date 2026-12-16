@@ -112,7 +112,10 @@ export function LifeAndTimes({
           <div className="flex flex-col gap-1">
             <h3 className="m-0 text-base font-semibold">How people described it</h3>
             <p className="m-0">{d.accounts.note}</p>
-            <Link to={`/search?q=${encodeURIComponent(d.accounts.search)}`} className="text-sm">
+            <Link
+              to={`/chat?ask=${encodeURIComponent(`Find diaries and oral histories: ${d.accounts.search}`)}`}
+              className="text-sm"
+            >
               Find diaries and oral histories
             </Link>
           </div>

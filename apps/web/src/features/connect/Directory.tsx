@@ -2,7 +2,7 @@
  * contact them privately, and manage your own listings. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-router";
 import { connectApi, type Listing, type ListingInput, type Option } from "../../lib/connect";
 import {
   Card,
@@ -38,6 +38,29 @@ function ListingCard({ x }: { x: Listing }) {
   );
 }
 
+/** The Directory's three parts: finding people, your own listings, and enquiries. */
+function DirectoryTabs() {
+  const unread = useQuery({ queryKey: ["enquiries"], queryFn: connectApi.enquiries });
+  const n = unread.data?.filter((e) => e.unread).length ?? 0;
+  const tab = ({ isActive }: { isActive: boolean }) =>
+    `flex min-h-11 items-center rounded-lg px-3 font-medium no-underline ${
+      isActive ? "bg-tint-strong text-ink" : "text-accent hover:bg-tint"
+    }`;
+  return (
+    <nav aria-label="Directory" className="flex flex-wrap gap-1 border-b border-line pb-2">
+      <NavLink to="/directory" end className={tab}>
+        Find people and services
+      </NavLink>
+      <NavLink to="/directory/mine" className={tab}>
+        Your listings
+      </NavLink>
+      <NavLink to="/directory/enquiries" end className={tab}>
+        Enquiries{n > 0 && ` (${n} new)`}
+      </NavLink>
+    </nav>
+  );
+}
+
 export function DirectoryPage() {
   const [params, setParams] = useSearchParams();
   const current = {
@@ -64,10 +87,7 @@ export function DirectoryPage() {
       title="Directory"
       intro="Local historians, genealogists, societies, speakers and services. Contact them through ArchiveHub; your email address stays private."
     >
-      <div className="flex flex-wrap gap-3 text-sm">
-        <Link to="/directory/mine">Your listings</Link>
-        <Link to="/enquiries">Your enquiries</Link>
-      </div>
+      <DirectoryTabs />
       <form role="search" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm font-medium">
           Topic or name
@@ -152,7 +172,7 @@ function EnquiryForm({ listing }: { listing: Listing }) {
   const [body, setBody] = useState("");
   const send = useMutation({
     mutationFn: () => connectApi.sendEnquiry(listing.id, subject, body),
-    onSuccess: (e) => navigate(`/enquiries/${e.id}`),
+    onSuccess: (e) => navigate(`/directory/enquiries/${e.id}`),
   });
   return (
     <Card label="Send an enquiry">
@@ -642,9 +662,7 @@ export function MyListingsPage() {
       title="Your listings"
       intro="Offer help, talks, walks or research. Listings start as drafts; they're checked before they go in the directory."
     >
-      <Link to="/directory" className="text-sm">
-        ← Directory
-      </Link>
+      <DirectoryTabs />
       {mine.isError && <p className="m-0 text-warning">{errorText(mine.error)}</p>}
       {editing ? (
         <ListingEditor
@@ -682,6 +700,7 @@ export function EnquiriesPage() {
       title="Enquiries"
       intro="Private conversations about directory listings. Only the two of you can read them."
     >
+      <DirectoryTabs />
       {list.isPending && <p className="m-0 text-muted">Loading…</p>}
       {list.isError && <p className="m-0 text-warning">{errorText(list.error)}</p>}
       {list.data?.length === 0 && (
@@ -692,7 +711,10 @@ export function EnquiriesPage() {
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {list.data?.map((e) => (
           <li key={e.id} className="rounded-lg border border-line bg-surface p-3">
-            <Link to={`/enquiries/${e.id}`} className={e.unread ? "font-bold" : "font-medium"}>
+            <Link
+              to={`/directory/enquiries/${e.id}`}
+              className={e.unread ? "font-bold" : "font-medium"}
+            >
               {e.subject}
             </Link>
             {e.unread && <span className="ml-2 text-sm text-accent">New</span>}
@@ -741,7 +763,7 @@ export function EnquiryPage() {
   const open = d.status === "open" && !d.blocked;
   return (
     <Page title={d.subject} intro={`With ${d.with}, about ${d.listing.name}`}>
-      <Link to="/enquiries" className="text-sm">
+      <Link to="/directory/enquiries" className="text-sm">
         ← Enquiries
       </Link>
       <ol className="m-0 flex list-none flex-col gap-3 p-0">

@@ -130,3 +130,19 @@ def test_an_order_is_tracked_until_the_record_arrives(alice, alice_client, bob_c
     assert [x["id"] for x in alice_client.get("/api/v1/record-orders").json()] == [order["id"]]
     assert bob_client.get("/api/v1/record-orders").json() == []
     assert bob_client.patch(url, {"note": "x"}, content_type=JSON).status_code == 404
+
+
+def test_the_assistant_can_look_up_a_lineage(ref, alice):
+    import json
+
+    from assistant.tools import ToolKit
+
+    kit = ToolKit(user=alice)
+    listed = json.loads(kit.run("lineage", {})[0])
+    assert any(s["name"] == "The Pigeons" for s in listed["lineages"])
+    data = json.loads(kit.run("lineage", {"place": "pigeons", "role": "Licensees"})[0])
+    assert data["role"] == "licensee" and data["page"].startswith("/lineages/organisation/")
+    assert [h["name"] for h in data["holders"]][:2] == ["William Turk", "John H Sambells"]
+    assert data["holders"][-1]["name"] is None  # may be living: not named
+    assert "No vicars" in kit.run("lineage", {"place": "pigeons", "role": "vicar"})[0]
+    assert "No lineage" in kit.run("lineage", {"place": "Nowhere at all"})[0]

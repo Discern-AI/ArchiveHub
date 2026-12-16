@@ -127,6 +127,24 @@ OPENERS: list[Opener] = [
         "details they'll need. You check it and send it yourself.",
     ),
     Opener(
+        "search",
+        "Search the records",
+        "I want to search the records for something.",
+        "What are you looking for: a person, a place, a building or an event? Give me "
+        "names, rough dates and places. I'll search the records ArchiveHub holds, the "
+        "connected sources and your own files, and tell you where else to look. To browse "
+        "and save results yourself, use Open Explorer at the top of the chat.",
+    ),
+    Opener(
+        "lineage",
+        "Who ran this place?",
+        "I want to know who held a role at a place over the years.",
+        "Name the place (a pub, a house, a parish, a school or a town) and the role if you "
+        "know it, such as licensees, owners, vicars or headteachers. I'll list who held it, "
+        "one after another, each from a record. Years with nobody recorded stay as gaps, "
+        "and recent holders who may still be living aren't named.",
+    ),
+    Opener(
         "local",
         "Research a local place",
         "I want to research the history of a place.",

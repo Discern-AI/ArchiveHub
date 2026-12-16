@@ -448,7 +448,7 @@ export function CommunityPage() {
       title={c.name}
       intro={
         <span className="flex flex-wrap items-center gap-2 text-sm">
-          <Link to="/forums">← Forums</Link>
+          <Link to="/home">← Home</Link>
           {c.topic_label && <span>· {c.topic_label}</span>}
         </span>
       }

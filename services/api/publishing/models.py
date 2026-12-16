@@ -22,6 +22,8 @@ class Homepage(BaseModel):
     tagline = models.CharField(max_length=300, blank=True)
     about = models.TextField(blank=True)
     live = models.BooleanField(default=False)
+    # Shown in the list of homepages on ArchiveHub's Home page while it's switched on.
+    listed = models.BooleanField(default=True)
     # The design (see layout.py): what everyone sees, and the draft being worked on.
     layout = models.JSONField(default=dict, blank=True)
     draft_layout = models.JSONField(default=dict, blank=True)

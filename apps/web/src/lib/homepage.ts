@@ -7,7 +7,20 @@ export interface Homepage {
   tagline: string;
   about: string;
   live: boolean;
+  /** Shown in the list of homepages on the Home page while switched on. */
+  listed: boolean;
   url: string;
+}
+
+/** A homepage in the list on the Home page. */
+export interface ListedHomepage {
+  slug: string;
+  title: string;
+  tagline: string;
+  url: string;
+  posts: number;
+  last_published: string | null;
+  mine: boolean;
 }
 
 export type PostStatus = "draft" | "published" | "unpublished";
@@ -171,6 +184,11 @@ export interface Design {
 
 export const homepageApi = {
   get: () => request<Homepage | null>("GET", "/api/v1/home"),
+  list: (q = "") =>
+    request<ListedHomepage[]>(
+      "GET",
+      q ? `/api/v1/homepages?q=${encodeURIComponent(q)}` : "/api/v1/homepages",
+    ),
   save: (h: Omit<Homepage, "url">) => request<Homepage>("PUT", "/api/v1/home", h),
   posts: () => request<Post[]>("GET", "/api/v1/home/posts"),
   post: (id: string) => request<Post>("GET", `/api/v1/home/posts/${id}`),

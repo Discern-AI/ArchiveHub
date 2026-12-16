@@ -61,7 +61,7 @@ describe("ArchiveHub app", () => {
       within(main)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Map", "Forums", "Directory"]);
+    ).toEqual(["Map", "Home", "Directory"]);
     expect(screen.getByRole("navigation", { name: "Projects and chats" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Account" }));
     expect(screen.getByRole("menuitem", { name: "Archive" })).toBeInTheDocument();

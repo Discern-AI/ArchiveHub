@@ -10,6 +10,7 @@ import {
 import { useSession } from "../lib/auth";
 import { AppShell } from "../components/AppShell";
 import { ChatPage } from "../features/chat/ChatPage";
+import { HomeHub } from "../features/home/HomeHub";
 import { SignInPage, SignUpPage } from "../features/auth/AuthPages";
 import { NewProjectPage } from "../features/projects/NewProjectPage";
 import { ProjectPage } from "../features/projects/ProjectPage";
@@ -71,6 +72,7 @@ export function AppRoutes() {
           <Route path="projects/:projectId" element={<ProjectPage />} />
           <Route path="search" element={<SearchToChat />} />
           <Route path="map" element={<MapPage />} />
+          <Route path="home" element={<HomeHub />} />
           <Route path="forums" element={<FeedPage />} />
           <Route path="forums/communities" element={<CommunitiesPage />} />
           <Route path="forums/saved" element={<SavedPage />} />

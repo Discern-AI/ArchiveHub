@@ -50,7 +50,7 @@ def _home(request: HttpRequest) -> Homepage:
 
 def _home_json(h: Homepage) -> dict[str, Any]:
     return {"slug": h.slug, "title": h.title, "tagline": h.tagline, "about": h.about,
-            "live": h.live, "url": f"/h/{h.slug}/"}  # fmt: skip
+            "live": h.live, "listed": h.listed, "url": f"/h/{h.slug}/"}  # fmt: skip
 
 
 def _post_json(p: Post, full: bool = False) -> dict[str, Any]:
@@ -86,6 +86,7 @@ class HomeIn(Schema):
     tagline: str = ""
     about: str = ""
     live: bool = False
+    listed: bool = True
 
 
 @router.put("/home")
@@ -101,13 +102,38 @@ def save_home(request: HttpRequest, payload: HomeIn) -> dict[str, Any]:
         owner=request.user,
         defaults={"slug": slug, "title": payload.title.strip()[:200],
                   "tagline": payload.tagline.strip()[:300], "about": payload.about[:20000],
-                  "live": payload.live},
+                  "live": payload.live, "listed": payload.listed},
     )  # fmt: skip
     if created or not h.layout:
         h.layout = design.default_layout(h.about)
         h.draft_layout = h.layout
         h.save(update_fields=["layout", "draft_layout"])
     return _home_json(h)
+
+
+@router.get("/homepages")
+def list_homepages(request: HttpRequest, q: str = "") -> list[dict[str, Any]]:
+    """Homepages that are switched on and listed, for browsing.
+
+    They're already public on the web; this only helps people find them. Each shows its
+    title, tagline and how many posts it has published, never drafts.
+    """
+    from django.db.models import Count, Max, Q
+
+    published = Q(posts__status=PageStatus.PUBLISHED)
+    qs = Homepage.objects.filter(live=True, listed=True).annotate(
+        published=Count("posts", filter=published),
+        last=Max("posts__published_at", filter=published),
+    )
+    for word in q.split()[:6]:
+        qs = qs.filter(Q(title__icontains=word) | Q(tagline__icontains=word)
+                       | Q(about__icontains=word))  # fmt: skip
+    # Those with something published first, most recently published first.
+    rows = sorted(qs[:200], key=lambda h: (h.last is not None, h.last or h.updated_at),
+                  reverse=True)  # fmt: skip
+    return [{"slug": h.slug, "title": h.title, "tagline": h.tagline, "url": f"/h/{h.slug}/",
+             "posts": h.published, "last_published": h.last, "mine": h.owner_id == request.user.id}
+            for h in rows]  # fmt: skip
 
 
 # Design -------------------------------------------------------------------------

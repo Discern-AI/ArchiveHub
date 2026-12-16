@@ -67,7 +67,7 @@ export function HomepagePage() {
 
 function HomeSettings({ home }: { home: Homepage | null }) {
   const qc = useQueryClient();
-  const blank = { slug: "", title: "", tagline: "", about: "", live: false };
+  const blank = { slug: "", title: "", tagline: "", about: "", live: false, listed: true };
   const [edits, setEdits] = useState<Omit<Homepage, "url"> | null>(null);
   const form = edits ?? (home ? { ...home } : blank);
   const set = (k: keyof typeof form, v: string | boolean) => setEdits({ ...form, [k]: v });
@@ -131,6 +131,16 @@ function HomeSettings({ home }: { home: Homepage | null }) {
           onChange={(e) => set("live", e.target.checked)}
         />
         Switch my homepage on, so published posts can be seen by anyone
+      </label>
+      <label className="flex items-center gap-2 font-medium">
+        <input
+          type="checkbox"
+          className="size-5"
+          checked={form.listed}
+          disabled={!form.live}
+          onChange={(e) => set("listed", e.target.checked)}
+        />
+        While it's on, list it on ArchiveHub's Home page so people can find it
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <button

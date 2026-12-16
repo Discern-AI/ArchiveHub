@@ -4,10 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "../lib/auth";
 import { Sidebar } from "./Sidebar";
 
+// Home also covers the forums and your own homepage.
 const TOP_NAV = [
-  { to: "/map", label: "Map" },
-  { to: "/forums", label: "Forums" },
-  { to: "/directory", label: "Directory" },
+  { to: "/map", label: "Map", also: [] as string[] },
+  { to: "/home", label: "Home", also: ["/forums", "/homepage"] },
+  { to: "/directory", label: "Directory", also: [] as string[] },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -57,7 +58,6 @@ function AccountMenu() {
           className="absolute right-0 top-[50px] z-40 flex w-60 flex-col gap-0.5 rounded-lg border border-line bg-surface p-2 text-ink shadow-[0_8px_24px_rgba(14,38,33,0.22)]"
         >
           {[
-            ["/homepage", "Homepage"],
             ["/profile", "Profile"],
             ["/archive", "Archive"],
             ["/credits", "Credits"],
@@ -137,7 +137,19 @@ export function AppShell() {
         <div className="flex flex-wrap items-center gap-1">
           <nav aria-label="Main" className="flex flex-wrap gap-1">
             {TOP_NAV.map((item) => (
-              <NavLink key={item.to} to={item.to} className={navClass}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  navClass({
+                    isActive:
+                      isActive ||
+                      item.also.some(
+                        (p) => location.pathname === p || location.pathname.startsWith(`${p}/`),
+                      ),
+                  })
+                }
+              >
                 {item.label}
               </NavLink>
             ))}

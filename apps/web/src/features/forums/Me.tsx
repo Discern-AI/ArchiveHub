@@ -12,8 +12,8 @@ export function SavedPage() {
   const saved = useQuery({ queryKey: ["saved", page], queryFn: () => communitiesApi.saved(page) });
   return (
     <Page title="Saved posts" intro="Only you can see what you've saved.">
-      <Link to="/forums" className="text-sm">
-        ← Forums
+      <Link to="/home" className="text-sm">
+        ← Home
       </Link>
       {saved.isPending ? (
         <Loading />
@@ -33,8 +33,8 @@ export function RepliesPage() {
   const replies = useQuery({ queryKey: ["replies"], queryFn: communitiesApi.replies });
   return (
     <Page title="Replies to you" intro="Comments on your posts and replies to your comments.">
-      <Link to="/forums" className="text-sm">
-        ← Forums
+      <Link to="/home" className="text-sm">
+        ← Home
       </Link>
       {replies.isPending ? (
         <Loading />
@@ -89,8 +89,8 @@ export function PersonPage() {
       title={p.name}
       intro={`${p.points} ${Math.abs(p.points) === 1 ? "point" : "points"} from votes on posts and comments`}
     >
-      <Link to="/forums" className="text-sm">
-        ← Forums
+      <Link to="/home" className="text-sm">
+        ← Home
       </Link>
       {!p.me && (
         <div>

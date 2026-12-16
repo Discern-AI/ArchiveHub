@@ -449,3 +449,13 @@ The owner asked (16 Dec 2026) for Search and Lineages to be part of the chat lik
 - **Lineages are in the chat.** The assistant has a new read-only `lineage` tool: the same records, gaps and hidden recent holders as the page, with a link to the full lineage page, which stays. The list page is removed; `/lineages` opens the chat. There are two new chat buttons, "Search the records" and "Who ran this place?".
 - **The Archive is reached from your account.** It's in the Account menu, and the Profile page starts with "Your Archive", listing each project's files. The Archive page itself is unchanged.
 - **One Directory.** Directory has three tabs: Find people and services, Your listings, and Enquiries (with how many are new). Enquiries moved to `/directory/enquiries`, and old `/enquiries` links redirect there.
+
+## ADR-066 — Home: homepages and forums together
+
+**Status:** Accepted (2026-12-16)
+
+The owner asked (16 Dec 2026) for the forums and homepages to be one section called Home.
+- **The top menu is Map, Home and Directory.** Home is highlighted on the forum pages and your own homepage pages too. The Account menu no longer lists Homepage.
+- **Home (`/home`) has three parts.** A searchable list of homepages. The forum groups, each opening its posts, with links to the latest posts across all groups and to starting a group. On the right, your own homepage with "View and edit my homepage" (or "Set up my homepage"), and "See it as visitors do" when it's switched on. Forum pages' back links now go to Home.
+- **Which homepages are listed.** Only ones that are switched on, which are already public on the web, and only their title, tagline, number of published posts and when they last published; drafts never count. Each owner can turn off "list it on ArchiveHub's Home page" in their homepage settings; it's on by default for a homepage that's switched on, including existing ones. Search looks in the title, tagline and about text. Signing in is needed to see the list.
+- **Ten forum groups to start.** Four join the original six: Genealogy, Casual, Trades and occupations, and Maps and old places (a data migration that only removes them again if nobody has posted).
